@@ -26,7 +26,8 @@ def test_trends_show_improvement_and_focus():
     assert ts['cadence'].change > 0            # pace moved toward the reference
     assert ts['clarity'].change > 0            # fewer fillers
     assert ts['clarity'].points[0].raw > ts['clarity'].points[1].raw
-    assert focus_next(list(ts.values())).key == 'tone'   # pitch range still far from the reference
+    assert 'tone' not in ts                     # vocal variety is no longer tracked
+    assert focus_next(list(ts.values())) is not None
 
 
 def test_single_take_has_no_change():

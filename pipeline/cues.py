@@ -1,6 +1,6 @@
 """Word-level delivery cues for the annotated transcript (pure, deterministic).
 
-Every cue is derived from measured token timings, relative loudness and pitch, using the
+Every cue is derived from measured token timings and relative loudness, using the
 provisional thresholds in ARCHITECTURE.md §03. Cues are suggestions, not verdicts.
 """
 from __future__ import annotations
@@ -12,13 +12,11 @@ import numpy as np
 from pipeline.metrics import FILLERS
 from pipeline.schemas import SpeechProfile, Token
 
-CUES_VERSION = 'cues-1.0'
+CUES_VERSION = 'cues-1.1'  # 1.1: monotone ('vary') cue removed
 SENTENCE_GAP_S = 1.5        # split sentences at long gaps as well as punctuation
 ADD_PAUSE_MAX_GAP_S = 0.25  # sentence end followed by less than this → suggest a pause
 LONG_PAUSE_S = 2.0
 TRAIL_DB = 6.0              # last word this far below the rest of the sentence → trailing off
-MONOTONE_MIN_S = 4.0
-MONOTONE_MAX_ST = 3.0
 FAST_RATIO = 1.25           # sentence pace above reference (or own median) × this → slow down
 
 # kind -> (symbol, label, advice)
@@ -26,7 +24,6 @@ LEGEND = {
     'filler': ('✕', 'Filler word', 'Drop the filler. Take a silent breath instead.'),
     'add_pause': ('‖', 'Add a pause', 'Pause for a beat after this sentence before moving on.'),
     'louder': ('▲', 'Finish strong', 'Keep your volume up through the last word.'),
-    'vary': ('〰', 'Vary your tone', 'Let your pitch rise and fall in this sentence. It sounded flat.'),
     'slow': ('»', 'Slow down', 'This sentence was rushed. Give the words more room.'),
     'held': ('⋯', 'Held pause', 'A long pause. Fine for emphasis, but check that it was intentional.'),
 }
@@ -95,14 +92,6 @@ def annotate(profile: SpeechProfile, reference_pace_wpm: float | None = None) ->
             for w in s:
                 add(ann.word_cues, w.word_id, 'slow')
             ann.steps.append(Step('slow', s[0].start_s, s[0].word_id, s[-1].word_id, _excerpt(s)))
-        # monotone sentence
-        f0 = [w.f0_hz for w in s if w.f0_hz and w.f0_hz > 0]
-        if s[-1].end_s - s[0].start_s > MONOTONE_MIN_S and len(f0) >= 4:
-            st = 12 * np.log2(np.asarray(f0) / np.median(f0))
-            if np.percentile(st, 95) - np.percentile(st, 5) < MONOTONE_MAX_ST:
-                for w in s:
-                    add(ann.word_cues, w.word_id, 'vary')
-                ann.steps.append(Step('vary', s[0].start_s, s[0].word_id, s[-1].word_id, _excerpt(s)))
         # trailing off at the end of the sentence
         levels = [w.rms_rel_db for w in s]
         if len(s) >= 4 and levels[-1] is not None:

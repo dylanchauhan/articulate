@@ -11,7 +11,6 @@ from ui.theme import TOKENS
 MEASURES = [
     ("Pace", "How many words per minute you speak.", TOKENS["success"]),
     ("Pauses", "Where you stop and for how long.", TOKENS["primary"]),
-    ("Pitch variety", "How much your tone moves.", TOKENS["highlight"]),
     ("Volume dynamics", "Rises and falls in energy.", "#E35F2C"),
     ("Fillers", "The ums and uhs that sneak in.", TOKENS["warning"]),
 ]
@@ -38,7 +37,7 @@ def illustration() -> str:
     """Decorative SVG: reference vs. you, with three example moments. Not real data."""
     blue, purple, amber, green = TOKENS["primary"], TOKENS["highlight"], TOKENS["warning"], TOKENS["success"]
     parts = ['<svg viewBox="0 0 560 330" role="img" aria-label="Illustration: two voice waveforms, a reference '
-             'speaker and you, with a pause, a filler word and a rising tone marked as examples.">']
+             'speaker and you, with a pause, a filler word and a strong finish marked as examples.">']
 
     def row(label, color, cy, bars, special):
         parts.append(f'<text x="24" y="{cy - 58}" font-family="Nunito" font-weight="800" font-size="15" fill="#21242C">{label}</text>')
@@ -64,7 +63,7 @@ def illustration() -> str:
     parts.append(f'<path d="M430 96 L470 66" stroke="{green}" stroke-width="4" stroke-linecap="round"/>'
                  f'<path d="M474 62 L460 64 L470 75 Z" fill="{green}"/>'
                  f'<rect x="440" y="26" width="104" height="26" rx="13" fill="#E8F7EE" stroke="{green}" stroke-width="2"/>'
-                 f'<text x="492" y="44" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="13" fill="#137a3b">tone rises</text>')
+                 f'<text x="492" y="44" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="13" fill="#137a3b">finish strong</text>')
     parts.append('</svg>')
     return "".join(parts)
 

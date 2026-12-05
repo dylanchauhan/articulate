@@ -8,9 +8,9 @@ import streamlit as st
 from pipeline.cues import LEGEND, Annotation
 from pipeline.schemas import SpeechProfile
 
-COLORS = {'filler': '#B07800', 'add_pause': '#9059FF', 'louder': '#E35F2C', 'vary': '#1865F2',
+COLORS = {'filler': '#B07800', 'add_pause': '#9059FF', 'louder': '#E35F2C',
           'slow': '#0E8F8A', 'held': '#5F6470'}
-SENTENCE_KINDS = ('slow', 'vary')
+SENTENCE_KINDS = ('slow',)
 WORD_KINDS = ('filler', 'louder')
 MAX_STEPS = 8
 
@@ -25,8 +25,7 @@ def _sym(kind: str) -> str:
 
 
 MEANING = {'filler': 'um / uh: pause silently instead', 'add_pause': 'breathe between sentences',
-           'louder': 'you trailed off at the end', 'vary': 'your pitch stayed flat',
-           'slow': 'faster than your reference', 'held': 'a long pause (2 s+)'}
+           'louder': 'you trailed off at the end', 'slow': 'faster than your reference', 'held': 'a long pause (2 s+)'}
 
 
 def legend_html(play_along: bool = False) -> str:

@@ -19,6 +19,7 @@ SETTINGS = Settings(
     model_id=os.getenv('ELEVENLABS_MODEL_ID','scribe_v3'),
 )
 DIMENSIONS = {
-    'Speaking pace': (25, 35), 'Pause pattern': (25, 4),
-    'Vocal variety': (20, 3), 'Loudness dynamics': (15, 4), 'Filler control': (15, 3),
+    # score-1.1: vocal variety removed; remaining weights rebalanced to sum to 100
+    'Speaking pace': (30, 35), 'Pause pattern': (30, 4),
+    'Loudness dynamics': (20, 4), 'Filler control': (20, 3),
 }

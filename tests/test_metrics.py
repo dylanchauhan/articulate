@@ -1,3 +1,4 @@
+import pytest
 from pipeline.schemas import Token
 from pipeline.metrics import calculate_metrics
 from pipeline.compare import score_dimension
@@ -33,4 +34,4 @@ def test_low_metric_coverage_suppresses_composite_score():
         return SpeechProfile(recording_id=recording_id,content_hash=recording_id,duration_s=60,transcript='',tokens=[],
             metrics=Metrics(pace_wpm=100,duration_s=60,word_count=5))
     result=compare(profile('ref'),profile('take'))
-    assert result.coverage==.25 and result.score is None
+    assert result.coverage==pytest.approx(.30) and result.score is None  # pace only (score-1.1 weight)

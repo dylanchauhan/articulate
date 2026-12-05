@@ -11,7 +11,6 @@ from pipeline.schemas import SpeechProfile
 CATEGORIES = [
     ('cadence', 'Cadence', 'Speaking pace', 'slow', 'pace_wpm', 'WPM'),
     ('pauses', 'Pauses', 'Pause pattern', 'add_pause', 'pauses_per_min', '/min'),
-    ('tone', 'Tone', 'Vocal variety', 'vary', 'pitch_range_semitones', 'st'),
     ('volume', 'Volume', 'Loudness dynamics', 'louder', 'loudness_range_db', 'dB'),
     ('clarity', 'Clarity', 'Filler control', 'filler', 'fillers_per_min', '/min'),
 ]

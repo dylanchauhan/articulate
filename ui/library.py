@@ -24,18 +24,18 @@ def avatar(initials: str, accent: str, size: int = 72) -> str:
 
 
 def voice_shape(item: LibraryItem):
-    """Plotly figure of the measured pitch contour (gaps = nothing voiced), or None."""
+    """Plotly figure of the measured loudness contour across the speech, or None."""
     c = item.built.contour if item.built else None
-    if not c or not any(v is not None for v in c.pitch_st):
+    if not c or not any(v is not None for v in c.loudness_db):
         return None
     import plotly.graph_objects as go
-    fig = go.Figure(go.Scatter(x=[t / 60 for t in c.time_s], y=c.pitch_st, mode='lines', connectgaps=False,
-                               line={'color': SERIES['pitch'], 'width': 2.5}, fill='tozeroy',
-                               fillcolor='rgba(144,89,255,.10)', hovertemplate='%{x:.1f} min · %{y:+.1f} st<extra></extra>'))
+    fig = go.Figure(go.Scatter(x=[t / 60 for t in c.time_s], y=c.loudness_db, mode='lines', connectgaps=False,
+                               line={'color': SERIES['loudness'], 'width': 2.5}, fill='tozeroy',
+                               fillcolor='rgba(24,101,242,.10)', hovertemplate='%{x:.1f} min · %{y:+.1f} dB<extra></extra>'))
     plotly_layout(fig, 150)
     fig.update_layout(margin=dict(l=4, r=4, t=6, b=4))
     fig.update_xaxes(title=None, ticksuffix=' min', showgrid=False)
-    fig.update_yaxes(title=None, ticksuffix=' st', zeroline=True, zerolinecolor=TOKENS['line'])
+    fig.update_yaxes(title=None, ticksuffix=' dB', zeroline=True, zerolinecolor=TOKENS['line'])
     return fig
 
 
@@ -43,7 +43,7 @@ def _stats(item: LibraryItem) -> str:
     m = item.built.metrics
     fmt = lambda v, f: '—' if v is None else f.format(v)  # noqa: E731
     tiles = [('Pace', fmt(m.pace_wpm, '{:.0f}'), 'WPM'), ('Pauses', fmt(m.pauses_per_min, '{:.1f}'), '/min'),
-             ('Pitch range', fmt(m.pitch_range_semitones, '{:.1f}'), 'st'), ('Fillers', fmt(m.fillers_per_min, '{:.1f}'), '/min')]
+             ('Loudness', fmt(m.loudness_range_db, '{:.1f}'), 'dB range'), ('Fillers', fmt(m.fillers_per_min, '{:.1f}'), '/min')]
     return '<div class="stats">' + ''.join(
         f'<div><b>{v}</b><span>{u}</span><small>{k}</small></div>' for k, v, u in tiles) + '</div>'
 
@@ -82,7 +82,7 @@ def picker() -> None:
                 st.markdown(_stats(item), unsafe_allow_html=True)
                 fig = voice_shape(item)
                 if fig is not None:
-                    st.caption('Voice shape · pitch across the speech, in semitones from their typical pitch')
+                    st.caption('Energy shape · relative loudness across the speech')
                     st.plotly_chart(fig, width='stretch', config={'displayModeBar': False}, key=f'shape_{e.id}')
                 is_sel = selected == f'library:{e.id}'
                 st.button('✓ Selected as your reference' if is_sel else f'Use {e.display_name} as my reference',

@@ -24,7 +24,7 @@ st.set_page_config(page_title='Articulate · Speak like the people who inspire y
                    initial_sidebar_state='expanded')
 apply_theme()
 
-UNITS = {'Speaking pace': 'WPM', 'Pause pattern': '/min', 'Vocal variety': 'st', 'Loudness dynamics': 'dB',
+UNITS = {'Speaking pace': 'WPM', 'Pause pattern': '/min', 'Loudness dynamics': 'dB',
          'Filler control': '/min'}
 
 
@@ -50,9 +50,9 @@ def active_attempt() -> SpeechProfile | None:
 def profile_metrics(p: SpeechProfile):
     m = p.metrics
     cols = st.columns(4)
-    for col, label, val, fmt in zip(cols, ['Pace', 'Vocal range', 'Fillers', 'Pauses'],
-                                    [m.pace_wpm, m.pitch_range_semitones, m.fillers_per_min, m.pauses_per_min],
-                                    ['{:.0f} WPM', '{:.1f} st', '{:.1f}/min', '{:.1f}/min']):
+    for col, label, val, fmt in zip(cols, ['Pace', 'Loudness range', 'Fillers', 'Pauses'],
+                                    [m.pace_wpm, m.loudness_range_db, m.fillers_per_min, m.pauses_per_min],
+                                    ['{:.0f} WPM', '{:.1f} dB', '{:.1f}/min', '{:.1f}/min']):
         col.metric(label, '—' if val is None else fmt.format(val))
 
 
@@ -299,7 +299,7 @@ def progress(s: SessionSummary):
         st.plotly_chart(fig, width='stretch')
     with st.expander('All takes (raw measurements)'):
         st.dataframe(pd.DataFrame([{'Take': i, 'File': p.original_name, 'Pace (WPM)': p.metrics.pace_wpm,
-                                    'Pauses/min': p.metrics.pauses_per_min, 'Pitch range (st)': p.metrics.pitch_range_semitones,
+                                    'Pauses/min': p.metrics.pauses_per_min,
                                     'Loudness range (dB)': p.metrics.loudness_range_db, 'Fillers/min': p.metrics.fillers_per_min}
                                    for i, p in enumerate(attempts, 1)]), width='stretch', hide_index=True)
     st.caption('Session data clears when this browser session ends.')

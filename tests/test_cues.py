@@ -20,11 +20,12 @@ def test_filler_trailing_off_and_missing_pause():
     assert {'filler', 'louder', 'add_pause'} <= set(kinds)
 
 
-def test_monotone_and_rushed_sentence_against_reference():
+def test_rushed_sentence_against_reference_and_no_tone_cue():
     flat = [(f'w{i}', i * .3, i * .3 + .25, 150 + (i % 2), 0) for i in range(16)]   # 4.8 s, ~200 WPM, flat pitch
     flat[-1] = ('end.', flat[-1][1], flat[-1][2], 150, 0)
     ann = annotate(prof(flat), reference_pace_wpm=140)
-    assert 'vary' in ann.word_cues[0] and 'slow' in ann.word_cues[0]
+    assert 'slow' in ann.word_cues[0]
+    assert all(s.kind != 'vary' for s in ann.steps)   # vocal variety removed (cues-1.1)
 
 
 def test_held_pause_and_clean_speech_has_no_steps():
