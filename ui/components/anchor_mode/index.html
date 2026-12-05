@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Articulate · Anchor Mode (prototype)</title>
+<style>
+  :root{--bg:#14121c;--surf:#1f1b2e;--surf2:#2a253e;--line:#3e3858;--lav:#b8a6ff;--acc:#7c6cf0;
+        --txt:#ece9f7;--mut:#9a94b0;--loud:#ffb86b;--soft:#78b4ff;--rise:#7ee0b5;--fall:#ff8caa;--good:#7ee0b5;}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.4 "Avenir Next","Segoe UI",system-ui,sans-serif}
+  .wrap{max-width:1100px;margin:0 auto;padding:16px}
+  header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+  h1{margin:0;font-size:22px;color:var(--lav)} h1 small{color:var(--mut);font-weight:500;font-size:14px}
+  .controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  button{background:var(--surf2);color:var(--txt);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font:inherit;cursor:pointer}
+  button.primary{background:var(--acc);border-color:var(--acc)} button:disabled{opacity:.45;cursor:default}
+  button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--lav);outline-offset:2px}
+  label{color:var(--mut);font-size:14px} input[type=range]{accent-color:var(--acc);vertical-align:middle}
+  .grid{display:grid;grid-template-columns:1fr 280px;gap:14px;margin-top:14px}
+  @media (max-width:820px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--surf);border:1px solid var(--line);border-radius:18px;padding:14px}
+  .prompter{position:relative;height:420px;overflow:hidden;background:#0a0910;border-radius:18px;border:1px solid var(--line)}
+  .prompter.mirror .scroll{transform-origin:center;}
+  .readline{position:absolute;left:0;right:0;top:34%;height:3px;background:linear-gradient(90deg,transparent,var(--lav),transparent);opacity:.5;pointer-events:none}
+  .scroll{position:absolute;left:0;right:0;top:0;padding:0 28px;transition:transform .35s ease-out}
+  .para{font-size:40px;line-height:1.55;font-weight:700;margin:0 0 28px}
+  .w{color:#6d6787;transition:color .15s;padding:0 2px;border-radius:8px}
+  .w.past{color:#4a4560}.w.now{color:var(--txt);background:var(--surf2)}
+  .w.c-loud{color:var(--loud);font-size:1.12em;font-weight:900}
+  .w.c-soft{color:var(--soft);font-size:.86em;font-weight:500}
+  .w.c-enun{text-decoration:underline dotted var(--lav) 4px;text-underline-offset:10px}
+  .w.c-rise::after{content:" ↗";color:var(--rise)} .w.c-fall::after{content:" ↘";color:var(--fall)}
+  .w.dim{opacity:.55}
+  .pause{display:inline-block;color:var(--mut);font-weight:900;margin:0 6px}
+  .w.hit{box-shadow:0 0 0 2px var(--good) inset}.w.miss{box-shadow:0 0 0 2px var(--loud) inset}
+  .lane{width:100%;height:86px;display:block;margin-top:10px;background:#0a0910;border-radius:14px;border:1px solid var(--line)}
+  .next{margin-top:10px;font-size:18px;min-height:28px}
+  .meter h3{margin:2px 0 8px;font-size:13px;letter-spacing:.06em;color:var(--mut)}
+  .bar{position:relative;height:22px;background:var(--surf2);border-radius:11px;margin-bottom:6px}
+  .band{position:absolute;top:0;bottom:0;background:rgba(126,224,181,.28);border-radius:11px;transition:left .2s,width .2s}
+  .dot{position:absolute;top:2px;width:18px;height:18px;border-radius:50%;background:var(--txt);transition:left .08s}
+  .hint{font-size:15px;min-height:22px}
+  canvas.spark{width:100%;height:70px;display:block;background:#0a0910;border-radius:10px}
+  .legend{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:12px;font-size:14px;color:var(--mut)}
+  .legend span b{display:inline-block;min-width:22px;text-align:center;border-radius:6px;padding:0 4px;margin-right:4px;background:var(--surf2)}
+  textarea{width:100%;min-height:170px;background:#0a0910;color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:12px;font:15px/1.5 Menlo,monospace}
+  .note{color:var(--mut);font-size:13px}
+  .summary table{width:100%;border-collapse:collapse;font-size:15px}.summary td{padding:4px 0;border-bottom:1px solid var(--line)}
+  .summary td:last-child{text-align:right}
+  .hidden{display:none}
+  .sr{position:absolute;left:-9999px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Anchor Mode <small>· teleprompter with live delivery cues · prototype</small></h1>
+    <div class="controls">
+      <button id="micBtn" class="primary">Start mic</button>
+      <button id="playBtn" disabled>Start reading</button>
+      <button id="resetBtn">Reset</button>
+      <button id="editBtn">Edit script</button>
+      <label>Pace <input id="wpm" type="range" min="90" max="210" value="148"> <span id="wpmVal">148</span> WPM</label>
+      <label><input id="mirror" type="checkbox"> Mirror</label>
+    </div>
+  </header>
+
+  <div id="editor" class="card hidden" style="margin-top:14px">
+    <textarea id="src" aria-label="Script with cue markup"></textarea>
+    <div class="controls" style="margin-top:8px">
+      <button id="applyBtn" class="primary">Apply</button>
+      <button id="autoBtn">Suggest cues</button>
+      <span class="note">Markup: <code>^word</code> louder · <code>_word</code> softer · <code>*word*</code> enunciate · <code>word/</code> rise · <code>word\</code> fall · <code>||</code> pause. Blank line = new paragraph.</span>
+    </div>
+  </div>
+
+  <div class="grid">
+    <section>
+      <div id="prompter" class="prompter" aria-label="Teleprompter">
+        <div class="readline"></div>
+        <div id="scroll" class="scroll"></div>
+      </div>
+      <canvas id="lane" class="lane" aria-hidden="true"></canvas>
+      <div id="next" class="next" aria-live="polite"></div>
+      <div class="legend" aria-label="Legend">
+        <span><b style="color:var(--loud)">A</b>louder</span>
+        <span><b style="color:var(--soft)">a</b>softer</span>
+        <span><b style="color:var(--rise)">↗</b>rising tone</span>
+        <span><b style="color:var(--fall)">↘</b>falling tone</span>
+        <span><b style="color:var(--lav)">⋯</b>enunciate (cue only)</span>
+        <span><b>||</b>pause</span>
+        <span><b style="box-shadow:0 0 0 2px var(--good) inset">w</b>cue landed</span>
+        <span><b style="box-shadow:0 0 0 2px var(--loud) inset">w</b>cue missed</span>
+      </div>
+    </section>
+
+    <aside>
+      <div class="card meter">
+        <h3>VOLUME · relative to your speaking median</h3>
+        <div class="bar"><div id="vBand" class="band"></div><div id="vDot" class="dot" style="display:none"></div></div>
+        <div id="vHint" class="hint note">Start the mic to calibrate.</div>
+      </div>
+      <div class="card meter" style="margin-top:12px">
+        <h3>TONE · pitch in semitones, last 4 s</h3>
+        <canvas id="spark" class="spark"></canvas>
+        <div id="pHint" class="hint note"></div>
+      </div>
+      <div class="card meter" style="margin-top:12px">
+        <h3>STATUS</h3>
+        <div id="status" class="hint">Mic off</div>
+        <p class="note">Audio is analysed in this browser only; nothing is recorded or uploaded. Live readings are heuristic and relative to your own voice, not calibrated loudness. Enunciation is a reading cue and is not measured live.</p>
+      </div>
+      <div id="summary" class="card summary hidden" style="margin-top:12px"></div>
+    </aside>
+  </div>
+</div>
+
+<script>
+"use strict";
+// ---------------------------------------------------------------- config (mirror of config.py values)
+const CFG = {
+  bands: {normal: [-5, 4], loud: [2, 10], soft: [-11, -3]}, // dB relative to speech median
+  pitchMin: 75, pitchMax: 500, toneDeltaSt: 1.0,              // rise/fall threshold in semitones
+  pauseS: 0.7, pauseSilentFrac: 0.6, calibrateS: 1.0, voicedAboveNoiseDb: 10,
+  lookAheadS: 1.2, laneSpanS: 8,
+};
+const DEFAULT_SCRIPT = `Good evening\\ ||
+^Tonight, the city council *voted* ||
+to ^rebuild the harbour bridge\\
+
+But/ will it be *ready* in time/ ||
+Residents are _hopeful, ||
+and ^work starts Monday\\
+
+Officials expect *delays* ||
+but/ no closures\\ ||
+Back to you\\`;
+
+// ---------------------------------------------------------------- parse
+function parseScript(text) {
+  const paras = text.trim().split(/\n\s*\n/);
+  const tokens = [];
+  paras.forEach((p, pi) => {
+    p.split(/\s+/).filter(Boolean).forEach(raw => {
+      if (raw === "||") { tokens.push({type: "pause", para: pi, cue: "pause"}); return; }
+      let w = raw, cue = null;
+      if (w.startsWith("^")) { cue = "loud"; w = w.slice(1); }
+      else if (w.startsWith("_")) { cue = "soft"; w = w.slice(1); }
+      if (/^\*.+\*[.,!?;:]?$/.test(w)) { cue = cue || "enun"; w = w.replace(/^\*/, "").replace(/\*([.,!?;:]?)$/, "$1"); }
+      if (w.endsWith("/")) { cue = cue || "rise"; w = w.slice(0, -1); }
+      else if (w.endsWith("\\")) { cue = cue || "fall"; w = w.slice(0, -1); }
+      if (w) tokens.push({type: "word", text: w, para: pi, cue});
+    });
+  });
+  return tokens;
+}
+
+function suggestCues(text) {
+  // Rule-based suggestions; never overrides an explicit cue.
+  return text.split(/\n\s*\n/).map(p => {
+    const words = p.split(/\s+/).filter(Boolean);
+    const out = [];
+    words.forEach((w, i) => {
+      const marked = /^[\^_]|^\*|[\/\\]$/.test(w) || w === "||";
+      let x = w;
+      if (!marked) {
+        if (/\?$/.test(w)) x = w + "/";
+        else if (/[.!]$/.test(w)) x = w + "\\";
+        else if (/\d/.test(w) || w.replace(/\W/g, "").length >= 10) x = `*${w}*`;
+        else if (i === 0 && words.length > 3) x = "^" + w;
+      }
+      out.push(x);
+      const nxt = words[i + 1];
+      if (/[.!?]\\?\/?$/.test(w) && nxt !== "||") out.push("||");
+    });
+    return out.join(" ");
+  }).join("\n\n");
+}
+
+// ---------------------------------------------------------------- state
+let tokens = [], times = [], elems = [], scriptDur = 0;
+let playing = false, elapsed = 0, lastTs = null, wpm = 148;
+let audio = null; // {ctx, analyser, buf, noiseDb, dbHist, stHist, f0Med}
+const frames = []; // {t, db, rel, st, voiced}
+const results = new Map(); // token index -> "hit"|"miss"
+
+const $ = id => document.getElementById(id);
+const src = $("src");
+src.value = DEFAULT_SCRIPT;
+
+function layoutTimes() {
+  times = []; let t = 0;
+  const wd = 60 / wpm;
+  tokens.forEach(tok => {
+    const d = tok.type === "pause" ? CFG.pauseS : wd * (1 + Math.max(0, tok.text.length - 6) * 0.04);
+    times.push([t, t + d]); t += d;
+  });
+  scriptDur = t;
+}
+
+function render() {
+  const sc = $("scroll"); sc.textContent = ""; elems = [];
+  let paraEl = null, pi = -1;
+  tokens.forEach((tok, i) => {
+    if (tok.para !== pi) { paraEl = document.createElement("p"); paraEl.className = "para"; sc.appendChild(paraEl); pi = tok.para; }
+    const el = document.createElement("span");
+    if (tok.type === "pause") { el.className = "pause"; el.textContent = "||"; el.setAttribute("aria-label", "pause"); }
+    else { el.className = "w" + (tok.cue ? " c-" + tok.cue : ""); el.textContent = tok.text; if (tok.cue) el.setAttribute("aria-label", `${tok.text} (${tok.cue})`); }
+    paraEl.appendChild(el); paraEl.appendChild(document.createTextNode(" "));
+    elems.push(el);
+  });
+}
+
+function load() {
+  tokens = parseScript(src.value);
+  results.clear(); elapsed = 0; playing = false;
+  layoutTimes(); render(); update(0);
+  $("playBtn").textContent = "Start reading"; $("summary").classList.add("hidden");
+}
+
+// ---------------------------------------------------------------- audio
+async function startMic() {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: false}});
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const srcNode = ctx.createMediaStreamSource(stream);
+    const analyser = ctx.createAnalyser(); analyser.fftSize = 2048;
+    srcNode.connect(analyser);
+    audio = {ctx, analyser, stream, buf: new Float32Array(analyser.fftSize), noiseDb: null, cal: [], dbHist: [], f0Hist: [], start: performance.now()};
+    $("micBtn").textContent = "Stop mic"; $("status").textContent = "Calibrating — stay quiet for a second…";
+  } catch (e) {
+    $("status").textContent = "Microphone unavailable: " + e.name + ". Cues still display; live meters are off.";
+  }
+}
+function stopMic() {
+  if (!audio) return;
+  audio.stream.getTracks().forEach(t => t.stop()); audio.ctx.close(); audio = null;
+  $("micBtn").textContent = "Start mic"; $("status").textContent = "Mic off";
+}
+
+function median(a) { if (!a.length) return null; const s = [...a].sort((x, y) => x - y); return s[s.length >> 1]; }
+
+function detectPitch(buf, sr) {
+  const n = buf.length; let rms = 0;
+  for (let i = 0; i < n; i++) rms += buf[i] * buf[i];
+  rms = Math.sqrt(rms / n); if (rms < 0.008) return null;
+  const minLag = Math.floor(sr / CFG.pitchMax), maxLag = Math.ceil(sr / CFG.pitchMin);
+  let best = -1, bestLag = -1; const half = n - maxLag;
+  let e0 = 0; for (let i = 0; i < half; i++) e0 += buf[i] * buf[i];
+  for (let lag = minLag; lag <= maxLag; lag++) {
+    let c = 0, e1 = 0;
+    for (let i = 0; i < half; i++) { c += buf[i] * buf[i + lag]; e1 += buf[i + lag] * buf[i + lag]; }
+    const r = c / Math.sqrt(e0 * e1 + 1e-12);
+    if (r > best) { best = r; bestLag = lag; }
+  }
+  if (best < 0.75) return null;
+  return sr / bestLag;
+}
+
+function sampleAudio(now) {
+  if (!audio) return null;
+  audio.analyser.getFloatTimeDomainData(audio.buf);
+  let s = 0; for (const v of audio.buf) s += v * v;
+  const db = 20 * Math.log10(Math.max(Math.sqrt(s / audio.buf.length), 1e-6));
+  const age = (now - audio.start) / 1000;
+  if (age < CFG.calibrateS) { audio.cal.push(db); return null; }
+  if (audio.noiseDb === null) { audio.noiseDb = median(audio.cal); $("status").textContent = "Ready"; }
+  const voiced = db > audio.noiseDb + CFG.voicedAboveNoiseDb;
+  if (voiced) { audio.dbHist.push(db); if (audio.dbHist.length > 400) audio.dbHist.shift(); }
+  const med = median(audio.dbHist);
+  const rel = voiced && med !== null && audio.dbHist.length > 20 ? db - med : null;
+  const f0 = voiced ? detectPitch(audio.buf, audio.ctx.sampleRate) : null;
+  if (f0) { audio.f0Hist.push(f0); if (audio.f0Hist.length > 400) audio.f0Hist.shift(); }
+  const f0m = median(audio.f0Hist);
+  const st = f0 && f0m ? 12 * Math.log2(f0 / f0m) : null;
+  return {db, rel, st, voiced};
+}
+
+// ---------------------------------------------------------------- cue evaluation (heuristic)
+function framesIn(t0, t1) { return frames.filter(f => f.t >= t0 && f.t < t1); }
+function evaluate(i) {
+  const tok = tokens[i]; if (!tok.cue || tok.cue === "enun" || results.has(i) || !audio || audio.noiseDb === null) return;
+  const [t0, t1] = times[i]; let ok = null;
+  if (tok.cue === "pause") {
+    const fs = framesIn(t0, t1); if (fs.length < 5) return;
+    ok = fs.filter(f => !f.voiced).length / fs.length >= CFG.pauseSilentFrac;
+  } else if (tok.cue === "loud" || tok.cue === "soft") {
+    const v = framesIn(t0, t1).map(f => f.rel).filter(x => x !== null); if (v.length < 3) return;
+    const m = v.reduce((a, b) => a + b, 0) / v.length; const [lo, hi] = CFG.bands[tok.cue];
+    ok = m >= lo && m <= hi;
+  } else { // rise / fall over this word and the one before it
+    const start = i > 0 ? times[i - 1][0] : t0;
+    const v = framesIn(start, t1).map(f => f.st).filter(x => x !== null); if (v.length < 6) return;
+    const k = Math.max(2, Math.floor(v.length / 3));
+    const a = v.slice(0, k).reduce((x, y) => x + y, 0) / k, b = v.slice(-k).reduce((x, y) => x + y, 0) / k;
+    ok = tok.cue === "rise" ? b - a >= CFG.toneDeltaSt : a - b >= CFG.toneDeltaSt;
+  }
+  results.set(i, ok ? "hit" : "miss");
+  elems[i].classList.add(ok ? "hit" : "miss");
+}
+
+// ---------------------------------------------------------------- UI update
+function currentIndex() { for (let i = 0; i < times.length; i++) if (elapsed < times[i][1]) return i; return times.length - 1; }
+
+function update(dt) {
+  if (playing) {
+    elapsed += dt;
+    if (elapsed >= scriptDur) { elapsed = scriptDur; playing = false; $("playBtn").textContent = "Restart"; tokens.forEach((_, i) => evaluate(i)); showSummary(); }
+  }
+  const ci = currentIndex();
+  elems.forEach((el, i) => { el.classList.toggle("now", i === ci && elapsed > 0); el.classList.toggle("past", i < ci); });
+  for (let i = 0; i < ci; i++) evaluate(i);
+  // scroll current word to the reading line
+  const el = elems[ci]; if (el) {
+    const box = $("prompter").clientHeight * 0.34;
+    $("scroll").style.transform = `translateY(${box - el.offsetTop - el.offsetHeight / 2}px)` + ($("mirror").checked ? " scaleX(-1)" : "");
+  }
+  // next cue banner
+  let nxt = null;
+  for (let i = ci; i < tokens.length; i++) if (tokens[i].cue && times[i][0] >= elapsed - 0.05) { nxt = i; break; }
+  const labels = {loud: "LOUDER", soft: "softer", rise: "rise ↗", fall: "fall ↘", enun: "enunciate", pause: "pause ||"};
+  const colors = {loud: "var(--loud)", soft: "var(--soft)", rise: "var(--rise)", fall: "var(--fall)", enun: "var(--lav)", pause: "var(--mut)"};
+  const nb = $("next"); nb.textContent = "";
+  if (nxt !== null && times[nxt][0] - elapsed <= CFG.lookAheadS * 3) {
+    const s = document.createElement("span"); s.style.color = colors[tokens[nxt].cue]; s.style.fontWeight = "800";
+    s.textContent = labels[tokens[nxt].cue];
+    nb.append("Next: ", s, tokens[nxt].type === "word" ? ` on “${tokens[nxt].text}”` : "",
+              ` in ${Math.max(0, times[nxt][0] - elapsed).toFixed(1)} s`);
+  }
+  drawLane(colors, labels);
+  return ci;
+}
+
+function drawLane(colors, labels) {
+  const c = $("lane"), g = c.getContext("2d"), dpr = window.devicePixelRatio || 1;
+  c.width = c.clientWidth * dpr; c.height = c.clientHeight * dpr; g.scale(dpr, dpr);
+  const W = c.clientWidth, H = c.clientHeight, t0 = elapsed - 1, px = W / CFG.laneSpanS;
+  const css = v => getComputedStyle(document.documentElement).getPropertyValue(v.slice(4, -1)).trim();
+  let lastEnd = [-1e9, -1e9];
+  tokens.forEach((tok, i) => {
+    if (!tok.cue) return; const [a, b] = times[i];
+    if (b < t0 || a > t0 + CFG.laneSpanS) return;
+    const x = (a - t0) * px, w = Math.max(6, (b - a) * px);
+    g.fillStyle = css(colors[tok.cue]); g.globalAlpha = results.get(i) === "miss" ? 0.4 : 0.9;
+    g.beginPath(); g.roundRect ? g.roundRect(x, 14, w, 26, 8) : g.rect(x, 14, w, 26); g.fill();
+    g.globalAlpha = 1; g.fillStyle = "#c9c4dc"; g.font = "12px Avenir Next, sans-serif";
+    const lw = g.measureText(labels[tok.cue]).width, row = x > lastEnd[0] + 6 ? 0 : 1;
+    if (x > lastEnd[row] + 6) { g.fillText(labels[tok.cue], x + 2, 56 + row * 16); lastEnd[row] = x + lw + 2; }
+  });
+  g.strokeStyle = "#ece9f7"; g.lineWidth = 2; g.beginPath(); g.moveTo(px, 6); g.lineTo(px, H - 6); g.stroke();
+}
+
+function updateMeters(ci, f) {
+  const cue = tokens[ci] && tokens[ci].cue, band = CFG.bands[cue === "loud" || cue === "soft" ? cue : "normal"];
+  const toX = v => Math.min(100, Math.max(0, (v + 15) / 30 * 100));
+  $("vBand").style.left = toX(band[0]) + "%"; $("vBand").style.width = (toX(band[1]) - toX(band[0])) + "%";
+  if (!f) return;
+  if (f.rel !== null) {
+    $("vDot").style.display = ""; $("vDot").style.left = `calc(${toX(f.rel)}% - 9px)`;
+    $("vHint").textContent = f.rel < band[0] ? "↑ Bring the volume up" : f.rel > band[1] ? "↓ Ease off a little" : "✓ In the target band";
+    $("vHint").style.color = f.rel < band[0] || f.rel > band[1] ? "var(--loud)" : "var(--good)";
+  } else { $("vHint").textContent = f.voiced ? "Calibrating to your voice…" : "…"; $("vHint").style.color = ""; }
+  $("pHint").textContent = cue === "rise" ? "Cue: lift the pitch on this word" : cue === "fall" ? "Cue: let the pitch settle down" : "";
+}
+
+function drawSpark() {
+  const c = $("spark"), g = c.getContext("2d"), dpr = window.devicePixelRatio || 1;
+  c.width = c.clientWidth * dpr; c.height = c.clientHeight * dpr; g.scale(dpr, dpr);
+  const W = c.clientWidth, H = c.clientHeight, now = frames.length ? frames[frames.length - 1].t : 0;
+  g.strokeStyle = "#2a253e"; g.beginPath(); g.moveTo(0, H / 2); g.lineTo(W, H / 2); g.stroke();
+  g.strokeStyle = "#b8a6ff"; g.lineWidth = 2; g.beginPath(); let pen = false;
+  for (const f of frames) {
+    if (f.t < now - 4) continue;
+    if (f.st === null) { pen = false; continue; }   // gaps = unvoiced, not zero
+    const x = (f.t - (now - 4)) / 4 * W, y = H / 2 - Math.max(-8, Math.min(8, f.st)) / 8 * (H / 2 - 4);
+    pen ? g.lineTo(x, y) : g.moveTo(x, y); pen = true;
+  }
+  g.stroke();
+}
+
+function showSummary() {
+  const kinds = ["loud", "soft", "rise", "fall", "pause"], names = {loud: "Louder", soft: "Softer", rise: "Rising tone", fall: "Falling tone", pause: "Pauses"};
+  const box = $("summary"); box.textContent = "";
+  const h = document.createElement("h3"); h.textContent = "RUN SUMMARY (heuristic)"; box.appendChild(h);
+  const tb = document.createElement("table");
+  kinds.forEach(k => {
+    const idx = tokens.map((t, i) => t.cue === k ? i : -1).filter(i => i >= 0); if (!idx.length) return;
+    const hit = idx.filter(i => results.get(i) === "hit").length, judged = idx.filter(i => results.has(i)).length;
+    const tr = tb.insertRow(); tr.insertCell().textContent = names[k];
+    tr.insertCell().textContent = judged ? `${hit} / ${judged}` : "not measured";
+  });
+  box.appendChild(tb);
+  const p = document.createElement("p"); p.className = "note";
+  p.textContent = "Unjudged cues had too little voiced audio. Record a full attempt in Practice for the complete analysis.";
+  box.appendChild(p); box.classList.remove("hidden");
+  window.dispatchEvent(new CustomEvent("anchor-summary", {detail: Object.fromEntries(results)}));
+}
+
+// ---------------------------------------------------------------- loop + wiring
+function loop(ts) {
+  const dt = lastTs === null ? 0 : (ts - lastTs) / 1000; lastTs = ts;
+  const f = sampleAudio(ts);
+  if (f && playing) frames.push({t: elapsed, ...f});
+  if (frames.length > 6000) frames.splice(0, 1000);
+  const ci = update(dt); updateMeters(ci, f); drawSpark();
+  requestAnimationFrame(loop);
+}
+
+$("micBtn").onclick = () => audio ? stopMic() : startMic();
+$("playBtn").disabled = false;
+$("playBtn").onclick = () => {
+  if (elapsed >= scriptDur) { results.clear(); frames.length = 0; elems.forEach(e => e.classList.remove("hit", "miss")); elapsed = 0; $("summary").classList.add("hidden"); }
+  playing = !playing; $("playBtn").textContent = playing ? "Pause" : "Resume";
+};
+$("resetBtn").onclick = () => { frames.length = 0; load(); };
+$("editBtn").onclick = () => $("editor").classList.toggle("hidden");
+$("applyBtn").onclick = () => { frames.length = 0; load(); };
+$("autoBtn").onclick = () => { src.value = suggestCues(src.value); };
+$("wpm").oninput = e => { wpm = +e.target.value; $("wpmVal").textContent = wpm; layoutTimes(); };
+$("mirror").onchange = () => update(0);
+window.addEventListener("keydown", e => { if (e.code === "Space" && e.target === document.body) { e.preventDefault(); $("playBtn").click(); } });
+
+// Host can preload a script / target pace: window.ANCHOR_INIT = {script, wpm}
+if (window.ANCHOR_INIT) { if (window.ANCHOR_INIT.script) src.value = window.ANCHOR_INIT.script; if (window.ANCHOR_INIT.wpm) { wpm = window.ANCHOR_INIT.wpm; $("wpm").value = wpm; $("wpmVal").textContent = wpm; } }
+load();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
