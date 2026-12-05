@@ -43,7 +43,7 @@ def _stats(item: LibraryItem) -> str:
     m = item.built.metrics
     fmt = lambda v, f: '—' if v is None else f.format(v)  # noqa: E731
     tiles = [('Pace', fmt(m.pace_wpm, '{:.0f}'), 'WPM'), ('Pauses', fmt(m.pauses_per_min, '{:.1f}'), '/min'),
-             ('Loudness', fmt(m.loudness_range_db, '{:.1f}'), 'dB range'), ('Fillers', fmt(m.fillers_per_min, '{:.1f}'), '/min')]
+             ('Volume range', fmt(m.loudness_range_db, '{:.1f}'), 'dB'), ('Fillers', fmt(m.fillers_per_min, '{:.1f}'), '/min')]
     return '<div class="stats">' + ''.join(
         f'<div><b>{v}</b><span>{u}</span><small>{k}</small></div>' for k, v, u in tiles) + '</div>'
 

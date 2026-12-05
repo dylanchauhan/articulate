@@ -14,7 +14,7 @@ from pipeline.progress import comparable_takes, focus_next, trends
 from pipeline.runner import analyze
 from pipeline.schemas import SpeechProfile
 from storage import SessionStore
-from ui import coached, home, library, playalong, progress_cards, transcript
+from ui import coached, home, library, playalong, progress_cards, question, transcript
 from ui.components import (HOME, SessionSummary, empty_state, heading, next_step, register_pages, sidebar,
                            stepper)
 from ui.theme import SERIES, TOKENS, apply_theme, plotly_layout
@@ -115,8 +115,10 @@ def practice(s: SessionSummary):
                 _play(st.session_state.reference_audio, st.session_state.reference.original_name)
     with right:
         st.markdown('<div class="card"><span class="num">2</span><h3>Record your take</h3>'
-                    '<p class="muted">Try a similar passage in your own words. Analysis starts only when you press the button.</p></div>',
+                    '<p class="muted">Try a similar passage in your own words, or answer a random question. Analysis starts only when you press the button.</p></div>',
                     unsafe_allow_html=True)
+        with st.expander('💬 Need something to say? Get a random question', expanded=True):
+            question.render()
         tab_up, tab_mic = st.tabs(['Upload a recording', 'Record here'])
         with tab_up:
             attempt = st.file_uploader('Your recording', type=['wav', 'mp3', 'm4a', 'mp4', 'mov'], key='attempt_upload')

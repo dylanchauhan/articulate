@@ -102,6 +102,8 @@ a.ghost-btn:hover{border-color:var(--primary);color:var(--primary)!important}
 .w.c-slow{}
 .stepcard{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0}
 .stepnum{flex:none;width:28px;height:28px;border-radius:50%%;background:var(--primary);color:#fff;display:inline-flex;align-items:center;justify-content:center;font:900 .9rem 'Nunito'}
+/* practice question */
+.qsteps{display:flex;flex-wrap:wrap;gap:6px 18px;margin:.3rem 0 0;padding-left:1.2rem;color:var(--ink)}
 /* progress categories */
 .pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:.4rem 0 1rem}
 .pcard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:0 4px 14px rgba(33,36,44,.05)}

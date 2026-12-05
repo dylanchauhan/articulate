@@ -58,3 +58,14 @@ def test_library_profile_can_be_selected_and_compared(tmp_path, monkeypatch):
     assert not app.exception
     assert app.session_state.reference.recording_id == 'library:demo'
     assert app.session_state.reference_name == 'Demo Speaker'
+
+
+def test_practice_random_question_button():
+    from streamlit.testing.v1 import AppTest
+    from streamlit.util import calc_hash
+    app = AppTest.from_file(APP, default_timeout=30)
+    app._page_hash = calc_hash('practice')
+    app.run()
+    app.button(key='new_question').click().run()
+    assert not app.exception
+    assert app.session_state.practice_question.text in app.session_state.practice_question.category.questions
