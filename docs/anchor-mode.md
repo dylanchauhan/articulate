@@ -1,6 +1,6 @@
 # Anchor Mode: live teleprompter with delivery cues
 
-**Status:** planned. A standalone browser prototype exists at `ui/components/anchor_mode/index.html`. It has not been embedded in Streamlit and has not been verified on Databricks Apps. See ADR-007 in `ARCHITECTURE.md`.
+**Status:** design only. Nothing has been built. See ADR-007 in `ARCHITECTURE.md`.
 
 ## Purpose
 This is a rehearsal aid for reading a prepared script, much like a news anchor reading a teleprompter. It scrolls the script at a target pace and marks where to change **volume**, **tone** and **enunciation**. It also gives light, real-time feedback from the microphone. It complements the post-recording analysis and does not replace it. Scores, findings and progress still come only from the Practice → Analysis pipeline.
@@ -93,7 +93,7 @@ Audio never leaves the browser in live mode, which means no WebRTC/TURN, no serv
 ## Milestones
 | # | Deliverable | Gate |
 |---|---|---|
-| A | Standalone prototype (done, unverified with a real mic in this repo) | — |
+| A | Standalone browser prototype | After Gate 3 |
 | B | `pipeline/cues.py` + schemas + Streamlit component wrapper | After Gate 3 |
 | C | Findings → cues from the last attempt; reference-derived target WPM | After B |
 | D | Databricks Apps mic/iframe verification on the real URL | Gate 5 |
