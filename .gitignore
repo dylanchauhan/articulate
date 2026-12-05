@@ -12,3 +12,8 @@ __pycache__/
 articulate-*.wav
 .venv/
 .cache/
+*.pyc
+tmp/
+recordings/
+demo/build/
+.DS_Store
