@@ -85,6 +85,22 @@ button:focus-visible{outline:3px solid var(--hl)!important;outline-offset:2px}
 a.ghost-btn{display:flex;align-items:center;justify-content:center;height:2.6rem;border:2px solid var(--line);border-radius:12px;font-family:'Nunito',sans-serif;font-weight:800;color:var(--ink)!important;text-decoration:none!important;background:#fff}
 a.ghost-btn:hover{border-color:var(--primary);color:var(--primary)!important}
 #how-it-works{scroll-margin-top:80px}
+/* annotated transcript */
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;background:var(--bg-soft);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:.2rem 0 .6rem;font-size:.92rem}
+.legend .lg{display:inline-flex;align-items:center;gap:6px}
+.sym{font-weight:900;font-size:.85em;margin:0 2px;vertical-align:super;font-family:system-ui,sans-serif}
+.legend .sym,.stepcard .sym{vertical-align:baseline;font-size:1.1rem}
+.reader{font-size:1.32rem;line-height:2.2;font-family:'Lato',sans-serif}
+.reader .line{padding:2px 0;border-bottom:1px dashed var(--line)}.reader .line:last-child{border-bottom:0}
+.reader .line>.sym:first-child,.reader .line>.ts+.sym{vertical-align:baseline}
+.reader .ts{display:inline-block;font:700 .78rem 'Nunito',sans-serif;color:var(--muted);background:var(--bg-soft);border:1px solid var(--line);border-radius:8px;padding:0 6px;margin-right:8px;vertical-align:middle}
+.reader .evt{color:var(--muted);font-style:italic;font-size:.8em}
+.w.c-filler{background:#FFF6DD;color:#8a5d00;text-decoration:line-through;text-decoration-color:#B07800;border-radius:4px;padding:0 3px}
+.w.c-louder{font-weight:900;color:#E35F2C}
+.w.c-vary{text-decoration:underline wavy #1865F2;text-underline-offset:6px}
+.w.c-slow{}
+.stepcard{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0}
+.stepnum{flex:none;width:28px;height:28px;border-radius:50%%;background:var(--primary);color:#fff;display:inline-flex;align-items:center;justify-content:center;font:900 .9rem 'Nunito'}
 /* speaker library */
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:.6rem 0 .2rem}
 .stats div{background:var(--bg-soft);border:1px solid var(--line);border-radius:12px;padding:8px 10px;text-align:center}

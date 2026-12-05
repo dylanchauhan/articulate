@@ -6,6 +6,7 @@ import numpy as np
 import pytest
 
 from pipeline.compare import compare
+from pipeline.config import SETTINGS
 from pipeline.library import (BuiltProfile, LibraryItem, ProfileEntry, aggregate_metrics, build_profile,
                               load_library, save_built, to_speech_profile)
 from pipeline.schemas import Metrics, SpeechProfile, Token
@@ -21,7 +22,8 @@ def clip(duration, words, fillers, pauses, med_pause, pitch, loud, f0=150.0):
                          metrics=Metrics(pace_wpm=words / duration * 60, fillers=fillers, fillers_per_min=fillers / duration * 60,
                                          pause_count=pauses, pauses_per_min=pauses / duration * 60, median_pause_s=med_pause,
                                          pitch_range_semitones=pitch, loudness_range_db=loud, duration_s=duration,
-                                         word_count=words, voiced_coverage=0.9))
+                                         word_count=words, voiced_coverage=0.9),
+                         analysis_version=SETTINGS.analysis_version)
 
 
 def test_aggregate_pools_counts_and_takes_median_of_ranges():

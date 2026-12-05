@@ -9,10 +9,11 @@ import streamlit as st
 from dotenv import load_dotenv
 
 from pipeline.compare import compare
+from pipeline.cues import annotate
 from pipeline.runner import analyze
 from pipeline.schemas import SpeechProfile
 from storage import SessionStore
-from ui import home, library
+from ui import home, library, transcript
 from ui.components import (HOME, SessionSummary, empty_state, heading, next_step, register_pages, sidebar,
                            stepper)
 from ui.theme import SERIES, TOKENS, apply_theme, plotly_layout
@@ -207,7 +208,7 @@ def analysis(s: SessionSummary):
 def timeline(s: SessionSummary):
     stepper('Timeline', s)
     heading('Step 3 · Speech timeline', 'Hear the moments that matter',
-            'Play your recording and read the highlighted moments with timestamps.')
+            'Play your take, read your transcript and work through the cues step by step.')
     p = active_attempt()
     if not p:
         empty_state('⏱️', 'Your timeline is waiting', 'Analyse a take in Practice to see its transcript and moments here.',
@@ -219,17 +220,16 @@ def timeline(s: SessionSummary):
         _play(audio, p.original_name)
     else:
         st.caption('Upload or record a take in Practice to load its playback in this session.')
-    st.markdown('**Transcript** <span class="pill amber">highlighted = a moment to review</span>', unsafe_allow_html=True)
-    chunks = []
-    for t in p.tokens:
-        word = html.escape(t.text)
-        chunks.append(f'<mark>{word}</mark>' if any(f.first_word_id == t.word_id for f in p.findings) else word)
-    st.markdown('<div class="card transcript">' + ' '.join(chunks) + '</div>', unsafe_allow_html=True)
-    for f in p.findings:
-        st.markdown(f'<div class="finding"><b>{f.start_s:0.1f}s · {html.escape(f.message)}</b><br/>'
-                    f'<span class="muted">{html.escape(f.suggestion)}</span></div>', unsafe_allow_html=True)
-    for note in p.quality_notes:
-        st.caption('ⓘ ' + note)
+    ref_id = st.session_state.attempt_reference_ids.get(p.recording_id)
+    ref = st.session_state.references.get(ref_id)
+    ann = annotate(p, ref.metrics.pace_wpm if ref else None)
+    st.subheader('Your transcript')
+    st.caption('Read it like a script. Symbols mark where your delivery could change.')
+    transcript.legend()
+    transcript.reader(p, ann)
+    st.subheader('Step by step')
+    transcript.steps(ann)
+    st.subheader('Pitch, loudness and pace')
     if p.tokens:
         from plotly.subplots import make_subplots
         import plotly.graph_objects as go
