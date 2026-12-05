@@ -30,6 +30,11 @@ def legend() -> None:
 
 
 def reader(profile: SpeechProfile, ann: Annotation) -> None:
+    st.markdown(reader_html(profile, ann), unsafe_allow_html=True)
+
+
+def reader_html(profile: SpeechProfile, ann: Annotation) -> str:
+    """Reader markup; each word carries data-s/data-e (seconds) for play-along highlighting."""
     lines, line = [], []
     current_sentence_kinds: set[str] = set()
     for t in profile.tokens:
@@ -47,15 +52,15 @@ def reader(profile: SpeechProfile, ann: Annotation) -> None:
         sup = ''.join(_sym(k) for k in kinds if k in WORD_KINDS)
         label = ', '.join(LEGEND[k][1] for k in kinds)
         aria = f' aria-label="{html.escape(t.text)} ({label})"' if label else ''
-        line.append(f'<span class="w {classes}"{aria}>{html.escape(t.text)}</span>{sup}')
+        line.append(f'<span class="w {classes}" data-s="{t.start_s:.2f}" data-e="{t.end_s:.2f}"{aria}>'
+                    f'{html.escape(t.text)}</span>{sup}')
         line.extend(_sym(k) for k in ann.after_cues.get(t.word_id, []))
     if line:
         lines.append((line, current_sentence_kinds))
     body = ''.join(
         f'<div class="line">{"".join(_sym(k) for k in SENTENCE_KINDS if k in kinds)}{" ".join(parts)}</div>'
         for parts, kinds in lines)
-    st.markdown(f'<div class="card reader" role="document" aria-label="Your transcript">{body}</div>',
-                unsafe_allow_html=True)
+    return f'<div class="card reader" role="document" aria-label="Your transcript">{body}</div>'
 
 
 def _step_html(i: int, step) -> str:

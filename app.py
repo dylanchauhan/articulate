@@ -13,7 +13,7 @@ from pipeline.cues import annotate
 from pipeline.runner import analyze
 from pipeline.schemas import SpeechProfile
 from storage import SessionStore
-from ui import home, library, transcript
+from ui import home, library, playalong, transcript
 from ui.components import (HOME, SessionSummary, empty_state, heading, next_step, register_pages, sidebar,
                            stepper)
 from ui.theme import SERIES, TOKENS, apply_theme, plotly_layout
@@ -216,17 +216,18 @@ def timeline(s: SessionSummary):
         return
     st.session_state.setdefault('visited', set()).add('Timeline')
     audio = st.session_state.get('attempt_audio')
-    if audio:
-        _play(audio, p.original_name)
-    else:
-        st.caption('Upload or record a take in Practice to load its playback in this session.')
     ref_id = st.session_state.attempt_reference_ids.get(p.recording_id)
     ref = st.session_state.references.get(ref_id)
     ann = annotate(p, ref.metrics.pace_wpm if ref else None)
     st.subheader('Your transcript')
     st.caption('Read it like a script. Symbols mark where your delivery could change.')
     transcript.legend()
-    transcript.reader(p, ann)
+    if not playalong.render(p, ann, audio):  # play-along player; falls back to plain player + static reader
+        if audio:
+            _play(audio, p.original_name)
+        else:
+            st.caption('Upload or record a take in Practice to load its playback in this session.')
+        transcript.reader(p, ann)
     st.subheader('Step by step')
     transcript.steps(ann)
     st.subheader('Pitch, loudness and pace')
