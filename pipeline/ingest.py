@@ -35,9 +35,17 @@ def ingest(data: bytes, name: str, media_type: str = '') -> Media:
         frames = []
         for frame in container.decode(audio):
             arr = frame.to_ndarray()
-            if arr.ndim == 2: arr = arr.mean(axis=0) if arr.shape[0] < arr.shape[1] else arr.mean(axis=1)
+            # Scale integer PCM to [-1, 1] *before* mixing channels: mean() returns float64, which
+            # previously skipped this scaling and clipped every int16 sample to ±1.
             if arr.dtype.kind in 'iu':
-                arr = arr.astype('float32') / max(abs(__import__('numpy').iinfo(arr.dtype).min), __import__('numpy').iinfo(arr.dtype).max)
+                info = __import__('numpy').iinfo(arr.dtype)
+                arr = arr.astype('float32') / max(abs(int(info.min)), int(info.max))
+            channels = len(frame.layout.channels) or 1
+            if not frame.format.is_planar and channels > 1:
+                arr = arr.reshape(-1, channels).mean(axis=1)  # packed: L R L R … in a single row
+            elif arr.ndim == 2:
+                arr = arr.mean(axis=0)                        # planar: one row per channel
+            arr = arr.ravel()
             frames.extend(float(x) for x in arr)
             if rate and len(frames) / rate > SETTINGS.max_duration_s:
                 raise ValueError(f'Recordings must be {SETTINGS.max_duration_s} seconds or shorter.')

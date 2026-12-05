@@ -11,7 +11,7 @@ class Settings:
     pitch_floor_hz: int = 75
     pitch_ceiling_hz: int = 500
     min_score_coverage: float = .60
-    analysis_version: str = 'metrics-1.0'
+    analysis_version: str = 'metrics-1.1'
 
 SETTINGS = Settings(
     max_upload_mb=int(os.getenv('ARTICULATE_MAX_UPLOAD_MB','100')),
