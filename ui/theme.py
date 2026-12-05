@@ -102,6 +102,8 @@ a.ghost-btn:hover{border-color:var(--primary);color:var(--primary)!important}
 .w.c-slow{}
 .stepcard{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0}
 .stepnum{flex:none;width:28px;height:28px;border-radius:50%%;background:var(--primary);color:#fff;display:inline-flex;align-items:center;justify-content:center;font:900 .9rem 'Nunito'}
+/* coached read: fillers kept in the text but not spoken */
+.w.cut{text-decoration:line-through;text-decoration-thickness:2px;opacity:.55}
 /* practice question */
 .qsteps{display:flex;flex-wrap:wrap;gap:6px 18px;margin:.3rem 0 0;padding-left:1.2rem;color:var(--ink)}
 /* progress categories */

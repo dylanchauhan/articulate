@@ -49,8 +49,10 @@ def test_assemble_inserts_pause_and_shifts_later_words():
     s = plan(p, annotate(p), None)
     pcm, align = _fake_tts(s.text)
     read = assemble(s, pcm, align, p, SR)
-    times = {t.word_id: (t.start_s, t.end_s) for t in read.profile.tokens}
-    assert set(times) == {0, 2, 3, 4, 5, 6}                     # filler gone, all other words timed
+    times = {t.word_id: (t.start_s, t.end_s) for t in read.profile.tokens if t.word_id not in read.cut_ids}
+    assert set(times) == {0, 2, 3, 4, 5, 6}                     # every spoken word timed
+    assert read.cut_ids == {1}                                  # "um" cut from the audio…
+    assert [t.text for t in read.profile.tokens] == ['So', 'um', 'we', 'won', 'today.', 'Then', 'rest.']  # …but kept in text
     raw = word_times(s, align)
     assert times[4] == pytest.approx(raw[4])                    # before the pause: unchanged
     assert times[5][0] == pytest.approx(raw[5][0] + COACH.added_pause_s)
@@ -69,3 +71,16 @@ def test_retime_moves_sentence_starts_to_coached_timeline():
     times = {t.word_id: t.start_s for t in read.profile.tokens}
     new = retime(ann, read)
     assert new.sentence_starts == {0: times[0], 5: times[5]} and new.word_cues == ann.word_cues
+
+
+def test_cut_filler_is_crossed_out_and_never_highlighted():
+    from ui.transcript import reader_html
+    p = _take()
+    ann = annotate(p)
+    s = plan(p, ann, None)
+    pcm, align = _fake_tts(s.text)
+    read = assemble(s, pcm, align, p, SR)
+    html = reader_html(read.profile, ann, read.cut_ids)
+    um = html[html.index('>um<') - 200:html.index('>um<')]
+    assert 'w cut' in um and 'data-s' not in um.split('<span')[-1]
+    assert html.count('data-s=') == 6

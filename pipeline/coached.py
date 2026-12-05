@@ -1,7 +1,7 @@
 """Coached read: the user's own words re-voiced by a stock AI voice with the reference's pacing.
 
 Pure planning and assembly live here; the ElevenLabs call is in pipeline/tts.py.
-- fillers are dropped
+- fillers are dropped from the audio (kept, crossed out, in the transcript)
 - speaking speed is set from the reference pace
 - a pause is inserted after every sentence (longer where an "add a pause" cue fired)
 Word timings come only from the TTS alignment; nothing is estimated.
@@ -18,7 +18,7 @@ from pipeline.cues import Annotation, _clean, sentences
 from pipeline.metrics import FILLERS
 from pipeline.schemas import SpeechProfile, Token
 
-COACH_VERSION = 'coached-1.0'
+COACH_VERSION = 'coached-1.1'  # 1.1: own-voice option; fillers kept (crossed out) in the transcript
 
 
 @dataclass(frozen=True)
@@ -33,7 +33,8 @@ class Script:
 @dataclass(frozen=True)
 class CoachedRead:
     wav: bytes
-    profile: SpeechProfile              # user's words with coached timings (fillers removed)
+    profile: SpeechProfile              # user's words; spoken words carry coached timings
+    cut_ids: frozenset[int] = frozenset()  # fillers kept in the transcript but not spoken
 
 
 class AlignmentError(ValueError):
@@ -94,8 +95,15 @@ def assemble(script: Script, pcm16: bytes, alignment: dict, profile: SpeechProfi
     out = np.concatenate(chunks) if chunks else audio
     buf = io.BytesIO()
     sf.write(buf, out, sample_rate, format='WAV', subtype='PCM_16')
-    tokens = [Token(word_id=t.word_id, text=t.text, start_s=shifted[t.word_id][0], end_s=shifted[t.word_id][1])
-              for t in profile.tokens if t.word_id in shifted]
+    tokens, cut = [], set()
+    for t in profile.tokens:
+        if t.kind != 'word':
+            continue
+        if t.word_id in shifted:
+            tokens.append(Token(word_id=t.word_id, text=t.text, start_s=shifted[t.word_id][0], end_s=shifted[t.word_id][1]))
+        else:   # filler: shown crossed out, never highlighted
+            tokens.append(Token(word_id=t.word_id, text=t.text, start_s=0.0, end_s=0.0))
+            cut.add(t.word_id)
     coached = profile.model_copy(update={'tokens': tokens, 'original_name': 'coached-read.wav',
                                          'duration_s': len(out) / sample_rate})
-    return CoachedRead(buf.getvalue(), coached)
+    return CoachedRead(buf.getvalue(), coached, frozenset(cut))

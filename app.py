@@ -224,12 +224,13 @@ def timeline(s: SessionSummary):
     ann = annotate(p, ref.metrics.pace_wpm if ref else None)
     st.subheader('Your transcript')
     st.caption('Read it like a script. Symbols mark where your delivery could change.')
-    show_p, show_audio, mime, show_ann = p, audio, None, ann
+    show_p, show_audio, mime, show_ann, cut = p, audio, None, ann, frozenset()
     if coached.choose() == coached.COACHED and p.tokens:  # AI coached read (toggle off = your take)
-        read = coached.coached_media(p, ann, ref.metrics.pace_wpm if ref else None, st.session_state.reference_name)
+        read = coached.coached_media(p, ann, ref.metrics.pace_wpm if ref else None, st.session_state.reference_name,
+                                     take=audio)
         if read is not None:
-            show_p, show_audio, mime, show_ann = read.profile, read.wav, 'audio/wav', coached.retime(ann, read)
-    if not playalong.render(show_p, show_ann, show_audio, mime=mime):  # play-along (legend pinned inside); falls back below
+            show_p, show_audio, mime, show_ann, cut = read.profile, read.wav, 'audio/wav', coached.retime(ann, read), read.cut_ids
+    if not playalong.render(show_p, show_ann, show_audio, mime=mime, cut=cut):  # play-along (legend pinned inside); falls back below
         if audio:
             _play(audio, p.original_name)
         else:
