@@ -22,6 +22,12 @@ Initial implementation committed on `main`. Push to `origin` was attempted and r
 - Each view has a stepper, a "next step" button and empty states that link back to Practice. The mic now falls back to the uploaded file when nothing has been recorded.
 - Verified: `python -m pytest -q` (13 passed); Back/Forward, sidebar links and the How-it-works anchor tested in Chrome via DevTools; AppTest renders every view with and without a synthetic profile; Chrome screenshots of Home, Practice and empty Analysis at 1400 px. Not verified: a real analysed recording in the browser, and narrow/mobile widths.
 
+## Speaker library (branch `feature/speaker-library`)
+
+- Practice → "Choose your inspiration" offers **Speaker library** or **Upload your own**. Library cards show a monogram avatar, measured stats and a voice-shape chart, plus a "Use as my reference" button.
+- First entry: Barack Obama, 2004 DNC keynote (`profiles/library.json`). **Not built yet:** it needs `ELEVENLABS_API_KEY` in `.env`, then `python scripts/build_profile.py "The Speech that Made Obama President.mp3" --id obama_2004_dnc` (local MP3, git-ignored; splits into 3 clips: 0–168 s, 168–329 s, 329–373 s).
+- Verified: 19 tests pass, including aggregation, contour, loader and adapter, split points, and selection in AppTest. The built-card UI was checked with a synthetic demo profile on a temporary server. The real Obama build is unverified until the key exists.
+
 ## Known limitations
 
 - Live Scribe transcription and full real-recording comparison need an API key and consented reference/attempt clips.

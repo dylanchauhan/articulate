@@ -43,3 +43,18 @@ def test_empty_states_link_back_to_practice():
     app.button(key='empty_analysis').click().run()
     assert not app.exception
     assert app.session_state.view == 'Practice'
+
+
+def test_library_profile_can_be_selected_and_compared(tmp_path, monkeypatch):
+    import json
+    from pipeline.library import build_profile, save_built
+    from tests.test_library import clip
+    (tmp_path / 'library.json').write_text(json.dumps({'profiles': [
+        {'id': 'demo', 'display_name': 'Demo Speaker', 'context': 'synthetic', 'source': 'test', 'initials': 'DS'}]}))
+    save_built(build_profile('demo', [clip(60, 150, 1, 8, 0.7, 7.5, 9.0)], [0.0]), tmp_path)
+    monkeypatch.setenv('ARTICULATE_LIBRARY_DIR', str(tmp_path))
+    app = _app('Practice')
+    app.button(key='use_demo').click().run()
+    assert not app.exception
+    assert app.session_state.reference.recording_id == 'library:demo'
+    assert app.session_state.reference_name == 'Demo Speaker'

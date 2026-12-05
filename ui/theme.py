@@ -85,6 +85,11 @@ button:focus-visible{outline:3px solid var(--hl)!important;outline-offset:2px}
 a.ghost-btn{display:flex;align-items:center;justify-content:center;height:2.6rem;border:2px solid var(--line);border-radius:12px;font-family:'Nunito',sans-serif;font-weight:800;color:var(--ink)!important;text-decoration:none!important;background:#fff}
 a.ghost-btn:hover{border-color:var(--primary);color:var(--primary)!important}
 #how-it-works{scroll-margin-top:80px}
+/* speaker library */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:.6rem 0 .2rem}
+.stats div{background:var(--bg-soft);border:1px solid var(--line);border-radius:12px;padding:8px 10px;text-align:center}
+.stats b{font-family:'Nunito';font-weight:900;font-size:1.25rem;color:var(--ink)}.stats span{color:var(--muted);font-size:.8rem;margin-left:2px}
+.stats small{display:block;color:var(--muted);font-size:.78rem}
 /* sidebar page links */
 [data-testid="stSidebar"] [data-testid="stPageLink-NavLink"]{border:1px solid var(--line);border-radius:12px;background:#fff;margin:0 0 6px;padding:8px 12px;font-family:'Nunito',sans-serif;font-weight:800}
 [data-testid="stSidebar"] [data-testid="stPageLink-NavLink"]:hover{border-color:var(--primary)}

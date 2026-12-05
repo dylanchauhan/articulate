@@ -1,0 +1,13 @@
+{
+ "profiles": [
+  {
+   "id": "obama_2004_dnc",
+   "display_name": "Barack Obama",
+   "context": "2004 DNC keynote address",
+   "source": "Measured locally from a public recording of the 2004 Democratic National Convention keynote. The audio is not stored or distributed.",
+   "note": "Not affiliated with or endorsed by Barack Obama. Metrics describe delivery technique only.",
+   "initials": "BO",
+   "accent": "#1865F2"
+  }
+ ]
+}

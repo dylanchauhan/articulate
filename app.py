@@ -12,7 +12,7 @@ from pipeline.compare import compare
 from pipeline.runner import analyze
 from pipeline.schemas import SpeechProfile
 from storage import SessionStore
-from ui import home
+from ui import home, library
 from ui.components import (HOME, SessionSummary, empty_state, heading, next_step, register_pages, sidebar,
                            stepper)
 from ui.theme import SERIES, TOKENS, apply_theme, plotly_layout
@@ -88,21 +88,27 @@ def practice(s: SessionSummary):
     with left:
         done = '<span class="pill green">✓ Ready</span>' if st.session_state.reference else '<span class="pill blue">Start here</span>'
         st.markdown(f'<div class="card"><span class="num">1</span> {done}<h3>Choose your inspiration</h3>'
-                    '<p class="muted">A speech, presentation or interview clip, up to 3 minutes, with one main speaker.</p></div>',
+                    '<p class="muted">Pick a speaker from the library, or upload your own clip (up to 3 minutes, one main speaker).</p></div>',
                     unsafe_allow_html=True)
-        ref_name = st.text_input('Speaker name', placeholder='e.g. a mentor or a speaker you admire')
-        ref_file = st.file_uploader('Reference recording', type=['wav', 'mp3', 'm4a', 'mp4', 'mov'], key='reference_upload')
-        if ref_file and st.button('Analyze reference', type='primary', width='stretch'):
-            p = run_analysis(ref_file, 'reference')
-            if p:
-                st.session_state.reference = p
-                st.session_state.references[p.recording_id] = p
-                st.session_state.active_reference_id = p.recording_id
-                st.session_state.reference_name = ref_name.strip() or 'Reference speaker'
-                st.success(f'Reference analysed · {st.session_state.reference_name}')
+        source = st.radio('Reference source', ['Speaker library', 'Upload your own'], horizontal=True,
+                          key='reference_source', label_visibility='collapsed')
+        if source == 'Speaker library':
+            library.picker()
+        else:
+            ref_name = st.text_input('Speaker name', placeholder='e.g. a mentor or a speaker you admire')
+            ref_file = st.file_uploader('Reference recording', type=['wav', 'mp3', 'm4a', 'mp4', 'mov'], key='reference_upload')
+            if ref_file and st.button('Analyze reference', type='primary', width='stretch'):
+                p = run_analysis(ref_file, 'reference')
+                if p:
+                    st.session_state.reference = p
+                    st.session_state.references[p.recording_id] = p
+                    st.session_state.active_reference_id = p.recording_id
+                    st.session_state.reference_name = ref_name.strip() or 'Reference speaker'
+                    st.success(f'Reference analysed · {st.session_state.reference_name}')
         if st.session_state.reference:
             m = st.session_state.reference.metrics
-            st.caption(f'✓ Reference ready · {m.duration_s:.0f}s · {m.word_count} words · kept for every retry')
+            st.caption(f'✓ Reference ready · {html.escape(st.session_state.reference_name or "Reference")} · '
+                       f'{m.duration_s:.0f}s · {m.word_count} words · kept for every retry')
             if st.session_state.get('reference_audio'):
                 _play(st.session_state.reference_audio, st.session_state.reference.original_name)
     with right:
