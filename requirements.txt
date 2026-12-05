@@ -1,0 +1,12 @@
+streamlit>=1.41,<2
+pydantic>=2.7,<3
+numpy>=1.26,<3
+librosa>=0.10.2,<1
+praat-parselmouth>=0.4.4,<1
+av>=12,<16
+soundfile>=0.12,<1
+plotly>=5.20,<7
+pandas>=2.2,<4
+requests>=2.32,<3
+python-dotenv>=1.0,<2
+pytest>=8,<10

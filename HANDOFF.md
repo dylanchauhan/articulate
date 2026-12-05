@@ -1,0 +1,39 @@
+# Articulate handoff
+
+## Status
+
+Initial implementation committed on `main`. Push to `origin` was attempted and rejected because GitHub HTTPS credentials are unavailable in this environment; the configured remote and local commit are unchanged. Repository began with architecture and agent instructions only.
+
+## Implemented
+
+- Streamlit Practice, Analysis, Speech Timeline and Progress views with a dark lavender interface.
+- Bounded media validation, WAV handling, PyAV decoding and session-only original media playback.
+- ElevenLabs Scribe batch adapter (Scribe v3 default, configurable), word timings, audio events and verbatim mode.
+- Parselmouth pitch and librosa relative RMS extraction, with explicit partial-analysis states.
+- Deterministic pace, filler, pause, pitch-range and relative loudness metrics; weighted reference comparison and evidence-based starter recommendations.
+- Session-only profiles and attempts. No audio or transcript durable storage.
+- Offline tests for timing metrics and scoring behavior.
+
+## Known limitations
+
+- Live Scribe transcription and full real-recording comparison need an API key and consented reference/attempt clips.
+- Timeline has shared-axis pitch, relative loudness and rolling pace charts; timestamp click-to-seek, sentence-level metrics remain incomplete. Pause similarity now averages available rate and median-duration evidence.
+- Databricks app configuration is a minimal placeholder and has not been validated in a workspace.
+- Similarity weights and thresholds remain unvalidated heuristics. Session history clears when the browser session ends.
+
+## Verification
+
+- Python 3.14.7 environment installed successfully from `requirements.txt`.
+- `python -m pytest -q`: 6 passed.
+- `python -m compileall -q app.py pipeline storage.py`: passed.
+- Streamlit `AppTest`: all four primary views rendered without exceptions.
+- Streamlit server started at `http://localhost:8765`; `/_stcore/health` returned `ok`.
+- Synthetic 210 Hz WAV passed ingest and Praat pitch extraction (median measured 210.1 Hz).
+- Missing ElevenLabs key is reported explicitly. Live API behavior remains unverified.
+
+## Next steps
+
+1. Run an authorized reference and attempt through Scribe; validate filler retention and complete comparison.
+2. Add playable timestamp jumps, pause subscore and sentence-level delivery analysis.
+3. Verify microphone, video upload and retry UX with real browser recordings.
+4. Add durable storage only when authenticated profiles and database access are available.

@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+__pycache__/
+.pytest_cache/
+.streamlit/secrets.toml
+*.wav
+*.mp3
+*.m4a
+*.mp4
+*.mov
+articulate-*.wav
+.venv/
