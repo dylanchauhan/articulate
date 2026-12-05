@@ -10,10 +10,11 @@ from dotenv import load_dotenv
 
 from pipeline.compare import compare
 from pipeline.cues import annotate
+from pipeline.progress import comparable_takes, focus_next, trends
 from pipeline.runner import analyze
 from pipeline.schemas import SpeechProfile
 from storage import SessionStore
-from ui import home, library, playalong, transcript
+from ui import home, library, playalong, progress_cards, transcript
 from ui.components import (HOME, SessionSummary, empty_state, heading, next_step, register_pages, sidebar,
                            stepper)
 from ui.theme import SERIES, TOKENS, apply_theme, plotly_layout
@@ -265,27 +266,43 @@ def progress(s: SessionSummary):
                     'Record your first take', 'Practice', key='empty_progress')
         return
     import pandas as pd
-    rows = []
-    for i, p in enumerate(attempts, 1):
-        paired_ref = st.session_state.references.get(st.session_state.attempt_reference_ids.get(p.recording_id))
-        result = compare(paired_ref, p) if paired_ref else None
-        rows.append({'Take': i, 'File': p.original_name, 'Similarity': result.score if result else None,
-                     'Pace (WPM)': p.metrics.pace_wpm, 'Fillers/min': p.metrics.fillers_per_min,
-                     'Pitch range (st)': p.metrics.pitch_range_semitones})
-    frame = pd.DataFrame(rows)
+    ref_ids = st.session_state.attempt_reference_ids
+    takes = comparable_takes(attempts, ref_ids)
+    ref = st.session_state.references.get(ref_ids.get(attempts[-1].recording_id))
     badge = '<span class="pill green">🏅 First take done</span>' if len(attempts) == 1 else \
         f'<span class="pill purple">🔥 {len(attempts)} takes practised</span>'
-    st.markdown(badge, unsafe_allow_html=True)
-    st.dataframe(frame, width='stretch', hide_index=True)
-    if frame['Similarity'].notna().any():
+    ref_label = html.escape(st.session_state.reference_name or 'your reference') if ref else 'your reference'
+    st.markdown(f'{badge} <span class="pill blue">vs {ref_label}</span>', unsafe_allow_html=True)
+    if len(takes) < len(attempts):
+        st.caption(f'Showing {len(takes)} of {len(attempts)} takes: only takes compared with the same reference and '
+                   'analysis version are tracked together.')
+    if ref and takes:
+        ts = trends(takes, ref)
+        st.subheader('By category')
+        st.caption('Match = how close each part of your delivery is to the reference (0–100). Cues = how often that '
+                   'tip was flagged in your transcript, per minute; fewer is better.')
+        progress_cards.render(ts)
+        progress_cards.focus(focus_next(ts))
+    rows = []
+    for i, p in takes:
+        result = compare(ref, p) if ref else None
+        rows.append({'Take': i, 'Similarity': result.score if result else None})
+    frame = pd.DataFrame(rows)
+    if len(frame) and frame['Similarity'].notna().any():
         import plotly.express as px
+        st.subheader('Overall')
         fig = px.line(frame.dropna(subset=['Similarity']), x='Take', y='Similarity', markers=True,
                       title='Delivery similarity · same reference')
         fig.update_traces(line_color=TOKENS['primary'])
-        plotly_layout(fig, 360)
+        fig.update_xaxes(dtick=1)
+        plotly_layout(fig, 320)
         st.plotly_chart(fig, width='stretch')
-    st.caption('Each take is scored against the reference used for that analysis. Session data clears when this '
-               'browser session ends.')
+    with st.expander('All takes (raw measurements)'):
+        st.dataframe(pd.DataFrame([{'Take': i, 'File': p.original_name, 'Pace (WPM)': p.metrics.pace_wpm,
+                                    'Pauses/min': p.metrics.pauses_per_min, 'Pitch range (st)': p.metrics.pitch_range_semitones,
+                                    'Loudness range (dB)': p.metrics.loudness_range_db, 'Fillers/min': p.metrics.fillers_per_min}
+                                   for i, p in enumerate(attempts, 1)]), width='stretch', hide_index=True)
+    st.caption('Session data clears when this browser session ends.')
     next_step('Record another take →', 'Practice', key='next_progress')
 
 

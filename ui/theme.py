@@ -101,6 +101,12 @@ a.ghost-btn:hover{border-color:var(--primary);color:var(--primary)!important}
 .w.c-slow{}
 .stepcard{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0}
 .stepnum{flex:none;width:28px;height:28px;border-radius:50%%;background:var(--primary);color:#fff;display:inline-flex;align-items:center;justify-content:center;font:900 .9rem 'Nunito'}
+/* progress categories */
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:.4rem 0 1rem}
+.pcard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:0 4px 14px rgba(33,36,44,.05)}
+.phead{display:flex;align-items:center;gap:8px;font-family:'Nunito';font-size:1.05rem}.phead .pill{margin-left:auto;white-space:nowrap}
+.pscore{font:900 2rem 'Nunito',sans-serif;color:var(--ink);margin:.2rem 0}.pscore span{font-size:.8rem;color:var(--muted);font-weight:700;margin-left:4px}
+.pmeta{color:var(--muted);font-size:.86rem;margin-top:2px}.pmeta b{color:var(--ink)}
 /* speaker library */
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:.6rem 0 .2rem}
 .stats div{background:var(--bg-soft);border:1px solid var(--line);border-radius:12px;padding:8px 10px;text-align:center}
