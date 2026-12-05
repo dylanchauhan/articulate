@@ -63,3 +63,9 @@ Initial implementation committed on `main`. Push to `origin` was attempted and r
 - Default playback is the coached read; "Your take" switches it off. Falls back to the user's take with a warning on any error.
 - Stock-voice path verified with the real API (63/63 words aligned on a 44 s clip). Own-voice path (ADR-014): consent checkbox → temporary clone → read → delete. Blocker: the key lacks the Voices (write) permission, so cloning is unverified against the real API.
 - Roll back: revert the coached-read commit.
+
+## Clarity: misspoken words (metrics-1.2)
+
+- `pipeline/metrics.py` `misspoken()`: quick repeats (<0.5 s), false starts (trailing dash), unclear words (logprob < -0.69). Clarity = fillers + misspoken per minute (ADR-015).
+- Obama profile rebuilt offline with `--from-version metrics-1.1`: misspoken 0.3/min. Verified on the real 44 s clip ("they're, they're" flagged and cut in the coached read).
+- Unclear-word threshold is uncalibrated; Scribe logprobs were all > -0.6 on the Obama clips, so it rarely fires on clear speech.

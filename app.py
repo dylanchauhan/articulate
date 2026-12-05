@@ -25,7 +25,7 @@ st.set_page_config(page_title='Articulate · Speak like the people who inspire y
 apply_theme()
 
 UNITS = {'Speaking pace': 'WPM', 'Pause pattern': '/min', 'Loudness dynamics': 'dB',
-         'Filler control': '/min'}
+         'Clarity': '/min'}
 
 
 def init_state():
@@ -308,7 +308,8 @@ def progress(s: SessionSummary):
     with st.expander('All takes (raw measurements)'):
         st.dataframe(pd.DataFrame([{'Take': i, 'File': p.original_name, 'Pace (WPM)': p.metrics.pace_wpm,
                                     'Pauses/min': p.metrics.pauses_per_min,
-                                    'Loudness range (dB)': p.metrics.loudness_range_db, 'Fillers/min': p.metrics.fillers_per_min}
+                                    'Loudness range (dB)': p.metrics.loudness_range_db, 'Fillers/min': p.metrics.fillers_per_min,
+                                    'Misspoken/min': p.metrics.misspoken_per_min}
                                    for i, p in enumerate(attempts, 1)]), width='stretch', hide_index=True)
     st.caption('Session data clears when this browser session ends.')
     next_step('Record another take →', 'Practice', key='next_progress')

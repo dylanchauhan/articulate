@@ -9,10 +9,10 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from pipeline.metrics import FILLERS
+from pipeline.metrics import FILLERS, misspoken
 from pipeline.schemas import SpeechProfile, Token
 
-CUES_VERSION = 'cues-1.1'  # 1.1: monotone ('vary') cue removed
+CUES_VERSION = 'cues-1.2'  # 1.1: monotone ('vary') cue removed; 1.2: misspoken cue
 SENTENCE_GAP_S = 1.5        # split sentences at long gaps as well as punctuation
 ADD_PAUSE_MAX_GAP_S = 0.25  # sentence end followed by less than this → suggest a pause
 LONG_PAUSE_S = 2.0
@@ -22,6 +22,7 @@ FAST_RATIO = 1.25           # sentence pace above reference (or own median) × t
 # kind -> (symbol, label, advice)
 LEGEND = {
     'filler': ('✕', 'Filler word', 'Drop the filler. Take a silent breath instead.'),
+    'misspoke': ('↺', 'Misspoken', 'You stumbled here. Slow down and say it once, cleanly.'),
     'add_pause': ('‖', 'Add a pause', 'Pause for a beat after this sentence before moving on.'),
     'louder': ('▲', 'Finish strong', 'Keep your volume up through the last word.'),
     'slow': ('»', 'Slow down', 'This sentence was rushed. Give the words more room.'),
@@ -112,6 +113,10 @@ def annotate(profile: SpeechProfile, reference_pace_wpm: float | None = None) ->
         if _clean(w.text) in FILLERS:
             add(ann.word_cues, w.word_id, 'filler')
             ann.steps.append(Step('filler', w.start_s, w.word_id, w.word_id, w.text))
+
+    for w, _kind in misspoken(words):
+        add(ann.word_cues, w.word_id, 'misspoke')
+        ann.steps.append(Step('misspoke', w.start_s, w.word_id, w.word_id, w.text))
 
     ann.steps.sort(key=lambda s: (s.start_s, s.kind))
     return ann

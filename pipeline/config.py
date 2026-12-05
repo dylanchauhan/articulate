@@ -11,17 +11,21 @@ class Settings:
     pitch_floor_hz: int = 75
     pitch_ceiling_hz: int = 500
     min_score_coverage: float = .60
-    analysis_version: str = 'metrics-1.1'
+    analysis_version: str = 'metrics-1.2'  # 1.2: misspoken words (repeats, false starts, unclear)
 
 SETTINGS = Settings(
     max_upload_mb=int(os.getenv('ARTICULATE_MAX_UPLOAD_MB','100')),
     max_duration_s=int(os.getenv('ARTICULATE_MAX_DURATION_S','180')),
     model_id=os.getenv('ELEVENLABS_MODEL_ID','scribe_v3'),
 )
+# Misspoken words (metrics-1.2). Deterministic, transcript-grounded proxies, not a judgement of correctness.
+REPEAT_MAX_GAP_S = 0.5          # same word again within this gap = a stumble ("they're, they're"); slower = rhetorical
+UNCLEAR_LOGPROB = -0.69         # transcriber gave the word < 50% probability = hard to make out
+
 DIMENSIONS = {
     # score-1.1: vocal variety removed; remaining weights rebalanced to sum to 100
     'Speaking pace': (30, 35), 'Pause pattern': (30, 4),
-    'Loudness dynamics': (20, 4), 'Filler control': (20, 3),
+    'Loudness dynamics': (20, 4), 'Clarity': (20, 3),  # fillers + misspoken words per minute, one-sided
 }
 
 

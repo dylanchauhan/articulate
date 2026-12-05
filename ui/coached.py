@@ -57,7 +57,7 @@ def choose() -> str:
     a, b = st.columns(2)
     with a:
         mode = st.segmented_control('Playback', [COACHED, YOURS], default=COACHED, key='playback_mode',
-                                    help='Coached read: your words in an AI voice, without fillers, paced like your '
+                                    help='Coached read: your words in an AI voice, without fillers or stumbles, paced like your '
                                          'reference. Turn it off to hear your own recording.')
     if (mode or COACHED) == COACHED:
         with b:
@@ -91,7 +91,7 @@ def coached_media(profile: SpeechProfile, ann: Annotation, ref_pace: float | Non
     who = html.escape(ref_name) if ref_name else 'your reference'
     voice = 'an AI copy of your voice' if own else 'a stock AI voice'
     st.markdown(f'<span class="pill purple">AI voice</span> <span class="muted">Your words read by {voice}, '
-                f'paced like {who}: fillers cut (crossed out below), with a beat after each sentence.</span>',
+                f'paced like {who}: fillers and stumbles cut (crossed out below), with a beat after each sentence.</span>',
                 unsafe_allow_html=True)
     return read
 

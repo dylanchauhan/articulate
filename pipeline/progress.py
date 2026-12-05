@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from pipeline.compare import compare
+from pipeline.compare import clarity_rate, compare
 from pipeline.cues import annotate
 from pipeline.schemas import SpeechProfile
 
@@ -12,7 +12,7 @@ CATEGORIES = [
     ('cadence', 'Cadence', 'Speaking pace', 'slow', 'pace_wpm', 'WPM'),
     ('pauses', 'Pauses', 'Pause pattern', 'add_pause', 'pauses_per_min', '/min'),
     ('volume', 'Volume', 'Loudness dynamics', 'louder', 'loudness_range_db', 'dB'),
-    ('clarity', 'Clarity', 'Filler control', 'filler', 'fillers_per_min', '/min'),
+    ('clarity', 'Clarity', 'Clarity', ('filler', 'misspoke'), clarity_rate, '/min'),
 ]
 
 
@@ -32,6 +32,7 @@ class CategoryTrend:
     cue_kind: str
     unit: str
     points: list[CategoryPoint]
+    cue_kinds: tuple[str, ...] = ()
 
     @property
     def latest(self) -> CategoryPoint | None:
@@ -54,6 +55,11 @@ def comparable_takes(attempts: list[SpeechProfile], ref_ids: dict[str, str]) -> 
             if ref_ids.get(a.recording_id) == ref and a.analysis_version == last.analysis_version]
 
 
+def _count(kinds: list[str], cue: str | tuple[str, ...]) -> int:
+    wanted = cue if isinstance(cue, tuple) else (cue,)
+    return sum(k in wanted for k in kinds)
+
+
 def trends(takes: list[tuple[int, SpeechProfile]], reference: SpeechProfile) -> list[CategoryTrend]:
     results = []
     per_take = []
@@ -63,10 +69,11 @@ def trends(takes: list[tuple[int, SpeechProfile]], reference: SpeechProfile) -> 
         per_take.append((n, a, dims, kinds))
     for key, name, dim, cue, attr, unit in CATEGORIES:
         points = [CategoryPoint(take=n, similarity=dims[dim].similarity if dim in dims else None,
-                                raw=getattr(a.metrics, attr), cues=kinds.count(cue),
-                                cues_per_min=kinds.count(cue) / a.duration_s * 60 if a.duration_s else 0.0)
+                                raw=attr(a.metrics) if callable(attr) else getattr(a.metrics, attr), cues=_count(kinds, cue),
+                                cues_per_min=_count(kinds, cue) / a.duration_s * 60 if a.duration_s else 0.0)
                   for n, a, dims, kinds in per_take]
-        results.append(CategoryTrend(key, name, cue, unit, points))
+        results.append(CategoryTrend(key, name, cue if isinstance(cue, str) else cue[0], unit, points,
+                                     cue if isinstance(cue, tuple) else (cue,)))
     return results
 
 

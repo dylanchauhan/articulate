@@ -27,6 +27,7 @@ from dotenv import load_dotenv  # noqa: E402
 
 from pipeline.config import SETTINGS  # noqa: E402
 from pipeline.library import build_profile, load_library, save_built  # noqa: E402
+from pipeline.metrics import calculate_metrics  # noqa: E402
 from pipeline.runner import analyze  # noqa: E402
 from pipeline.schemas import SpeechProfile  # noqa: E402
 
@@ -48,15 +49,28 @@ def split_points(pcm: np.ndarray, sr: int, max_s: float, search_s: float = 20.0,
     return ends
 
 
-def analyse_clip(chunk: np.ndarray, sr: int, name: str) -> SpeechProfile:
+def _cache_path(data: bytes, version: str) -> Path:
+    return CACHE / f'{hashlib.sha256(data + version.encode() + SETTINGS.model_id.encode()).hexdigest()[:24]}.json'
+
+
+def analyse_clip(chunk: np.ndarray, sr: int, name: str, from_version: str | None = None) -> SpeechProfile:
     buf = io.BytesIO()
     sf.write(buf, chunk, sr, format='WAV', subtype='PCM_16')
     data = buf.getvalue()
-    key = hashlib.sha256(data + SETTINGS.analysis_version.encode() + SETTINGS.model_id.encode()).hexdigest()[:24]
-    cached = CACHE / f'{key}.json'
+    cached = _cache_path(data, SETTINGS.analysis_version)
     if cached.exists():
         print(f'  {name}: cached')
         return SpeechProfile.model_validate_json(cached.read_text())
+    old = _cache_path(data, from_version) if from_version else None
+    if old is not None and old.exists():
+        # Only valid when the version change touched metrics, not transcription or acoustics.
+        print(f'  {name}: recomputing metrics from cached {from_version} tokens (no API call)')
+        prior = SpeechProfile.model_validate_json(old.read_text())
+        metrics, findings = calculate_metrics(prior.tokens, prior.duration_s)
+        profile = prior.model_copy(update={'metrics': metrics, 'findings': findings,
+                                           'analysis_version': SETTINGS.analysis_version})
+        cached.write_text(profile.model_dump_json())
+        return profile
     print(f'  {name}: analysing ({len(chunk) / sr:.0f}s)…')
     profile = analyze(data, name, 'audio/wav')
     CACHE.mkdir(parents=True, exist_ok=True)
@@ -68,6 +82,8 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('audio', type=Path)
     ap.add_argument('--id', required=True, help='profile id listed in profiles/library.json')
+    ap.add_argument('--from-version', help='reuse cached tokens from this analysis version and recompute '
+                    'metrics only (use when only metrics changed)')
     ap.add_argument('--max-clip-s', type=float, default=min(170.0, SETTINGS.max_duration_s - 5))
     args = ap.parse_args()
     load_dotenv(ROOT / '.env')
@@ -82,13 +98,13 @@ def main() -> int:
     print(f'{args.audio.name}: {len(pcm) / sr:.0f}s → {len(ends)} clip(s)')
     clips, offsets = [], []
     for i, (a, b) in enumerate(zip(starts, ends), 1):
-        clips.append(analyse_clip(pcm[a:b], sr, f'{args.id}-part{i}.wav'))
+        clips.append(analyse_clip(pcm[a:b], sr, f'{args.id}-part{i}.wav', args.from_version))
         offsets.append(a / sr)
     profile = build_profile(args.id, clips, offsets)
     path = save_built(profile)
     m = profile.metrics
     print(f'wrote {path.relative_to(ROOT)}: pace {m.pace_wpm:.0f} WPM, pauses {m.pauses_per_min:.1f}/min, '
-          f'fillers {m.fillers_per_min:.1f}/min, pitch range {m.pitch_range_semitones}, loudness range {m.loudness_range_db}')
+          f'fillers {m.fillers_per_min:.1f}/min, misspoken {m.misspoken_per_min:.1f}/min, loudness range {m.loudness_range_db}')
     return 0
 
 

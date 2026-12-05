@@ -8,10 +8,10 @@ import streamlit as st
 from pipeline.cues import LEGEND, Annotation
 from pipeline.schemas import SpeechProfile
 
-COLORS = {'filler': '#B07800', 'add_pause': '#9059FF', 'louder': '#E35F2C',
+COLORS = {'filler': '#B07800', 'misspoke': '#C2185B', 'add_pause': '#9059FF', 'louder': '#E35F2C',
           'slow': '#0E8F8A', 'held': '#5F6470'}
 SENTENCE_KINDS = ('slow',)
-WORD_KINDS = ('filler', 'louder')
+WORD_KINDS = ('filler', 'misspoke', 'louder')
 MAX_STEPS = 8
 
 
@@ -24,7 +24,7 @@ def _sym(kind: str) -> str:
     return f'<span class="sym" style="color:{COLORS[kind]}" title="{label}" aria-label="{label}">{symbol}</span>'
 
 
-MEANING = {'filler': 'um / uh: pause silently instead', 'add_pause': 'breathe between sentences',
+MEANING = {'filler': 'um / uh: pause silently instead', 'misspoke': 'repeated, cut off or unclear', 'add_pause': 'breathe between sentences',
            'louder': 'you trailed off at the end', 'slow': 'faster than your reference', 'held': 'a long pause (2 s+)'}
 
 

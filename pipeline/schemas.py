@@ -28,6 +28,8 @@ class Metrics(BaseModel):
     pace_wpm: float | None = None
     fillers: int | None = None
     fillers_per_min: float | None = None
+    misspoken: int | None = None
+    misspoken_per_min: float | None = None
     pause_count: int | None = None
     pauses_per_min: float | None = None
     median_pause_s: float | None = None
@@ -70,5 +72,5 @@ class Comparison(BaseModel):
     coverage: float
     dimensions: list[Dimension]
     recommendations: list[Recommendation]
-    score_version: str = 'score-1.1'  # 1.1: vocal variety removed (pitch range unreliable)
+    score_version: str = 'score-1.2'  # 1.1: vocal variety removed; 1.2: Clarity = fillers + misspoken
     comparable: bool = True

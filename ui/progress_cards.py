@@ -43,12 +43,13 @@ def card(t: CategoryTrend) -> str:
     else:
         delta = '<span class="pill blue">± 0</span>'
     first = t.points[0]
+    labels = ' + '.join(f'“{LEGEND[k][1]}”' for k in (t.cue_kinds or (t.cue_kind,)))
     cues = f'{last.cues_per_min:.1f}' if len(t.points) < 2 else f'{first.cues_per_min:.1f} → {last.cues_per_min:.1f}'
     return (f'<div class="pcard"><div class="phead"><span class="sym" style="color:{COLORS[t.cue_kind]};'
             f'vertical-align:baseline;font-size:1.2rem">{symbol}</span><b>{t.name}</b>{delta}</div>'
             f'<div class="pscore">{sim}<span>/100 match</span></div>{_spark(t)}'
             f'<div class="pmeta">You: {_fmt(last.raw, t.unit)}</div>'
-            f'<div class="pmeta">“{cue_label}” cues: <b>{cues}</b> /min</div></div>')
+            f'<div class="pmeta">{labels} cues: <b>{cues}</b> /min</div></div>')
 
 
 def render(trends: list[CategoryTrend]) -> None:

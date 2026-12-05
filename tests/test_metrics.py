@@ -11,7 +11,7 @@ def test_filler_pause_metrics_use_spoken_timing():
     assert len([f for f in findings if f.type=='filler'])==1
 
 def test_score_is_deterministic_and_cleaner_fillers_not_penalized():
-    assert score_dimension('Filler control',2,1,3)==100
+    assert score_dimension('Clarity',2,1,3)==100
     assert score_dimension('Speaking pace',100,100,35)==100
     assert score_dimension('Speaking pace',100,135,35)<100
 
@@ -35,3 +35,32 @@ def test_low_metric_coverage_suppresses_composite_score():
             metrics=Metrics(pace_wpm=100,duration_s=60,word_count=5))
     result=compare(profile('ref'),profile('take'))
     assert result.coverage==pytest.approx(.30) and result.score is None  # pace only (score-1.1 weight)
+
+
+def test_misspoken_repeats_false_starts_and_unclear_words():
+    from pipeline.metrics import calculate_metrics, misspoken
+    from pipeline.schemas import Token
+    w = lambda i, text, s, e, c=None: Token(word_id=i, text=text, start_s=s, end_s=e, confidence=c)
+    toks = [w(0, "they're,", 0, .2), w(1, "they're", .4, .6),          # quick repeat: stumble
+            w(2, 'Hope,', 1, 1.3), w(3, 'hope', 2.3, 2.6),             # slow repeat: rhetorical, not flagged
+            w(4, 'rec-', 3, 3.2), w(5, 'reclaim', 3.3, 3.7),           # false start
+            w(6, 'darkness', 4, 4.5, -1.2), w(7, 'um', 5, 5.2, -2.0)]  # unclear; fillers never double-counted
+    assert [(t.word_id, k) for t, k in misspoken(toks)] == [(0, 'repeat'), (4, 'false_start'), (6, 'unclear')]
+    m, findings = calculate_metrics(toks, 60)
+    assert m.misspoken == 3 and m.misspoken_per_min == 3 and m.fillers == 1
+    assert sum(f.type == 'misspoken' for f in findings) == 3
+
+
+def test_clarity_counts_fillers_and_misspoken_one_sided():
+    from pipeline.compare import clarity_rate, compare
+    from pipeline.schemas import Metrics, SpeechProfile
+    def prof(rid, fillers, slips):
+        return SpeechProfile(recording_id=rid, content_hash=rid, duration_s=60, transcript='', tokens=[],
+                             metrics=Metrics(pace_wpm=140, fillers_per_min=fillers, misspoken_per_min=slips, pauses_per_min=8,
+                                             median_pause_s=.6, loudness_range_db=12, duration_s=60, word_count=140))
+    assert clarity_rate(prof('a', 1, 2).metrics) == 3
+    ref = prof('ref', 0.5, 0)
+    clean, slippy = compare(ref, prof('a', 0.5, 0)), compare(ref, prof('b', 0.5, 4))
+    dim = lambda c: next(d for d in c.dimensions if d.name == 'Clarity').similarity
+    assert dim(clean) == 100 and dim(slippy) < 50
+    assert any('first time' in r.title for r in slippy.recommendations)

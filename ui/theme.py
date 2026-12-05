@@ -96,6 +96,7 @@ a.ghost-btn:hover{border-color:var(--primary);color:var(--primary)!important}
 .reader .line>.sym:first-child,.reader .line>.ts+.sym{vertical-align:baseline}
 .reader .ts{display:inline-block;font:700 .78rem 'Nunito',sans-serif;color:var(--muted);background:var(--bg-soft);border:1px solid var(--line);border-radius:8px;padding:0 6px;margin-right:8px;vertical-align:middle}
 .reader .evt{color:var(--muted);font-style:italic;font-size:.8em}
+.w.c-misspoke{background:#FCE4EC;color:#8E1243;text-decoration:underline wavy #C2185B;text-underline-offset:3px;border-radius:4px;padding:0 3px}
 .w.c-filler{background:#FFF6DD;color:#8a5d00;text-decoration:line-through;text-decoration-color:#B07800;border-radius:4px;padding:0 3px}
 .w.c-louder{font-weight:900;color:#E35F2C}
 .w.c-vary{text-decoration:underline wavy #1865F2;text-underline-offset:6px}

@@ -1,7 +1,7 @@
 """Coached read: the user's own words re-voiced by a stock AI voice with the reference's pacing.
 
 Pure planning and assembly live here; the ElevenLabs call is in pipeline/tts.py.
-- fillers are dropped from the audio (kept, crossed out, in the transcript)
+- fillers, repeated words and false starts are dropped from the audio (kept, crossed out, in the transcript)
 - speaking speed is set from the reference pace
 - a pause is inserted after every sentence (longer where an "add a pause" cue fired)
 Word timings come only from the TTS alignment; nothing is estimated.
@@ -15,10 +15,10 @@ import numpy as np
 
 from pipeline.config import COACH
 from pipeline.cues import Annotation, _clean, sentences
-from pipeline.metrics import FILLERS
+from pipeline.metrics import FILLERS, misspoken
 from pipeline.schemas import SpeechProfile, Token
 
-COACH_VERSION = 'coached-1.1'  # 1.1: own-voice option; fillers kept (crossed out) in the transcript
+COACH_VERSION = 'coached-1.2'  # 1.1: own-voice option; fillers kept (crossed out) in the transcript
 
 
 @dataclass(frozen=True)
@@ -45,8 +45,9 @@ def plan(profile: SpeechProfile, ann: Annotation, reference_pace_wpm: float | No
     words = [t for t in profile.tokens if t.kind == 'word']
     parts, spans, ends, pauses = [], [], [], {}
     pos = 0
+    stumbles = {w.word_id for w, kind in misspoken(words) if kind in ('repeat', 'false_start')}
     for sent in sentences(words):
-        kept = [w for w in sent if _clean(w.text) not in FILLERS]
+        kept = [w for w in sent if _clean(w.text) not in FILLERS and w.word_id not in stumbles]
         if not kept:
             continue
         for w in kept:

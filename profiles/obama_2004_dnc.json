@@ -6,6 +6,8 @@
   "pace_wpm": 141.0192301694223,
   "fillers": 3,
   "fillers_per_min": 0.48294256907336397,
+  "misspoken": 2,
+  "misspoken_per_min": 0.321961712715576,
   "pause_count": 49,
   "pauses_per_min": 7.888061961531613,
   "median_pause_s": 0.9050000000000017,
@@ -743,7 +745,7 @@
    null
   ]
  },
- "analysis_version": "metrics-1.1",
+ "analysis_version": "metrics-1.2",
  "library_version": "library-1.0",
- "built_at": "2026-12-05T22:41:50+00:00"
+ "built_at": "2026-12-05T23:42:03+00:00"
 }

@@ -84,3 +84,13 @@ def test_cut_filler_is_crossed_out_and_never_highlighted():
     um = html[html.index('>um<') - 200:html.index('>um<')]
     assert 'w cut' in um and 'data-s' not in um.split('<span')[-1]
     assert html.count('data-s=') == 6
+
+
+def test_coached_read_cuts_stumbles_but_keeps_them_in_text():
+    p = prof([("They're,", 0, .2, 150, 0), ("they're", .4, .6, 150, 0), ('great.', .7, 1.0, 150, 0)])
+    ann = annotate(p)
+    assert 'misspoke' in ann.word_cues[0]
+    s = plan(p, ann, None)
+    assert s.text == "they're great."
+    read = assemble(s, *_fake_tts(s.text), p, SR)
+    assert read.cut_ids == {0} and len(read.profile.tokens) == 3

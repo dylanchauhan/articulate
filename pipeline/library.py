@@ -68,11 +68,14 @@ def aggregate_metrics(clips: list[SpeechProfile]) -> Metrics:
     total = sum(c.duration_s for c in clips)
     words = sum(c.metrics.word_count for c in clips)
     fillers = sum(c.metrics.fillers or 0 for c in clips)
+    slips = [c.metrics.misspoken for c in clips]
     pauses = sum(c.metrics.pause_count or 0 for c in clips)
     paused = [c.metrics.median_pause_s for c in clips if (c.metrics.pause_count or 0) > 0]
     return Metrics(
         pace_wpm=words / total * 60 if words else None,
         fillers=fillers, fillers_per_min=fillers / total * 60,
+        misspoken=sum(slips) if None not in slips else None,
+        misspoken_per_min=sum(slips) / total * 60 if None not in slips else None,
         pause_count=pauses, pauses_per_min=pauses / total * 60,
         median_pause_s=_median_or_none(paused) if paused else 0.0,
         pitch_range_semitones=_median_or_none([c.metrics.pitch_range_semitones for c in clips]),
