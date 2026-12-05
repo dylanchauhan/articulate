@@ -28,6 +28,7 @@ body{margin:0;background:transparent}
 #time{font:800 .95rem 'Nunito',sans-serif;color:var(--muted);min-width:90px}
 #seek{flex:1;accent-color:var(--primary)}
 .scroller{max-height:__H__px;overflow-y:auto;border-radius:16px}
+.pin{position:sticky;top:0;z-index:2;background:#fff;padding:0 0 4px}
 .reader .w{cursor:pointer;border-radius:4px;transition:color .12s,background .12s}
 .reader .w.said{color:var(--primary)}
 .reader .w.now{color:#fff!important;background:var(--primary)!important;text-decoration:none}
@@ -41,6 +42,7 @@ body{margin:0;background:transparent}
 </div>
 <p class="hint">Press play and follow along: each word turns blue as it is spoken. Click any word to jump to it.</p>
 __MEDIA__
+<div class="pin">__LEGEND__</div>
 <div class="scroller" id="sc">__READER__</div>
 <script>
 const m=document.getElementById('m'),btn=document.getElementById('play'),seek=document.getElementById('seek'),
@@ -78,6 +80,7 @@ def render(profile: SpeechProfile, ann: Annotation, media: bytes | None, height:
     tag = 'video' if mime.startswith('video') else 'audio'
     media_html = f'<{tag} id="m" class="media {tag}" preload="auto" src="{src}"></{tag}>'
     page = (_CSS % TOKENS) + _PLAYER.replace('__H__', str(height)).replace('__MEDIA__', media_html) \
-        .replace('__READER__', transcript.reader_html(profile, ann))
-    components.html(page, height=height + 120 + (270 if tag == 'video' else 0), scrolling=False)
+        .replace('__READER__', transcript.reader_html(profile, ann)) \
+        .replace('__LEGEND__', transcript.legend_html(play_along=True))
+    components.html(page, height=height + 210 + (270 if tag == 'video' else 0), scrolling=False)
     return True

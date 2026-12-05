@@ -87,7 +87,8 @@ a.ghost-btn:hover{border-color:var(--primary);color:var(--primary)!important}
 #how-it-works{scroll-margin-top:80px}
 /* annotated transcript */
 .legend{display:flex;flex-wrap:wrap;gap:8px 16px;background:var(--bg-soft);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:.2rem 0 .6rem;font-size:.92rem}
-.legend .lg{display:inline-flex;align-items:center;gap:6px}
+.legend .lg{display:inline-flex;align-items:center;gap:6px}.legend .lgm{color:var(--muted);font-size:.82rem}.legend .lgt{font-family:'Nunito';margin-right:4px}
+.now-swatch{background:var(--primary);color:#fff;border-radius:4px;padding:0 5px;font-size:.85rem}
 .sym{font-weight:900;font-size:.85em;margin:0 2px;vertical-align:super;font-family:system-ui,sans-serif}
 .legend .sym,.stepcard .sym{vertical-align:baseline;font-size:1.1rem}
 .reader{font-size:1.32rem;line-height:2.2;font-family:'Lato',sans-serif}

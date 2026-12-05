@@ -222,12 +222,12 @@ def timeline(s: SessionSummary):
     ann = annotate(p, ref.metrics.pace_wpm if ref else None)
     st.subheader('Your transcript')
     st.caption('Read it like a script. Symbols mark where your delivery could change.')
-    transcript.legend()
-    if not playalong.render(p, ann, audio):  # play-along player; falls back to plain player + static reader
+    if not playalong.render(p, ann, audio):  # play-along player (legend pinned inside); falls back below
         if audio:
             _play(audio, p.original_name)
         else:
             st.caption('Upload or record a take in Practice to load its playback in this session.')
+        transcript.legend()
         transcript.reader(p, ann)
     st.subheader('Step by step')
     transcript.steps(ann)

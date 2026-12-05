@@ -24,9 +24,22 @@ def _sym(kind: str) -> str:
     return f'<span class="sym" style="color:{COLORS[kind]}" title="{label}" aria-label="{label}">{symbol}</span>'
 
 
+MEANING = {'filler': 'um / uh: pause silently instead', 'add_pause': 'breathe between sentences',
+           'louder': 'you trailed off at the end', 'vary': 'your pitch stayed flat',
+           'slow': 'faster than your reference', 'held': 'a long pause (2 s+)'}
+
+
+def legend_html(play_along: bool = False) -> str:
+    items = ''.join(f'<span class="lg">{_sym(k)}<b>{LEGEND[k][1]}</b><span class="lgm">{MEANING[k]}</span></span>'
+                    for k in LEGEND)
+    if play_along:
+        items += ('<span class="lg"><span class="now-swatch">word</span><b>Now speaking</b>'
+                  '<span class="lgm">blue = already said</span></span>')
+    return f'<div class="legend" role="note" aria-label="Legend: what the symbols mean"><b class="lgt">Legend</b>{items}</div>'
+
+
 def legend() -> None:
-    items = ''.join(f'<span class="lg">{_sym(k)}<b>{LEGEND[k][1]}</b></span>' for k in LEGEND)
-    st.markdown(f'<div class="legend" aria-label="Legend">{items}</div>', unsafe_allow_html=True)
+    st.markdown(legend_html(), unsafe_allow_html=True)
 
 
 def reader(profile: SpeechProfile, ann: Annotation) -> None:
