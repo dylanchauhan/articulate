@@ -70,12 +70,13 @@ words.forEach(w=>w.el.addEventListener('click',()=>{m.currentTime=w.s;m.play();}
 """
 
 
-def render(profile: SpeechProfile, ann: Annotation, media: bytes | None, height: int = 460) -> bool:
+def render(profile: SpeechProfile, ann: Annotation, media: bytes | None, height: int = 460,
+           mime: str | None = None) -> bool:
     """Render the play-along player. Returns False (render nothing) if media is missing or too large."""
     if not media or len(media) > MAX_BYTES:
         return False
     suffix = Path(profile.original_name or '').suffix.lower()
-    mime = MIME.get(suffix, 'audio/wav')
+    mime = mime or MIME.get(suffix, 'audio/wav')
     src = f'data:{mime};base64,{base64.b64encode(media).decode()}'
     tag = 'video' if mime.startswith('video') else 'audio'
     media_html = f'<{tag} id="m" class="media {tag}" preload="auto" src="{src}"></{tag}>'

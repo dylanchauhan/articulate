@@ -56,3 +56,10 @@ Initial implementation committed on `main`. Push to `origin` was attempted and r
 ## Plan (design only, not built)
 
 - `docs/anchor-mode.md`: the Anchor Mode live teleprompter plan (ADR-011).
+
+## Coached read (Timeline playback)
+
+- `pipeline/coached.py` (plan/align/assemble, pure), `pipeline/tts.py` (ElevenLabs adapter), `ui/coached.py` (toggle + session cache), settings in `pipeline/config.py` `COACH`. ADR-013.
+- Default playback is the coached read; "Your take" switches it off. Falls back to the user's take with a warning on any error.
+- Blocker: the current ElevenLabs key lacks the Text to Speech permission (401 `missing_permissions`); verified offline with a fake TTS response only. Real-voice path unverified.
+- Roll back: revert the coached-read commit.
