@@ -77,10 +77,9 @@ def render() -> None:
                     '<p class="hero-sub">Pick a speaker who inspires you, record yourself, and see exactly '
                     'what to practise next.</p>', unsafe_allow_html=True)
         a, b = st.columns([1.1, 1])
-        a.button("Start practising →", type="primary", width='stretch', on_click=goto, args=("Practice",),
-                 key="home_start")
-        b.button("How it works", width='stretch', key="home_how",
-                 on_click=lambda: st.session_state.update(show_scoring=True))
+        if a.button("Start practising →", type="primary", width='stretch', key="home_start"):
+            goto("Practice")
+        b.markdown('<a class="ghost-btn" href="#how-it-works" target="_self">How it works ↓</a>', unsafe_allow_html=True)
         st.markdown('<div class="trust"><span>✓ No voice cloning</span><span>✓ Recordings stay private</span>'
                     '<span>✓ Evidence for every tip</span></div>', unsafe_allow_html=True)
     with right:
@@ -89,7 +88,7 @@ def render() -> None:
                     unsafe_allow_html=True)
 
     st.write("")
-    st.markdown('<div class="eyebrow">How it works</div><h2 style="margin-top:.2rem">Three steps to your first lesson</h2>',
+    st.markdown('<div class="eyebrow" id="how-it-works">How it works</div><h2 style="margin-top:.2rem">Three steps to your first lesson</h2>',
                 unsafe_allow_html=True)
     for col, (n, title, body) in zip(st.columns(3, gap="medium"), STEPS):
         col.markdown(f'<div class="card"><span class="num">{n}</span><h3>{title}</h3><p class="muted">{body}</p></div>',
@@ -102,7 +101,7 @@ def render() -> None:
                      f'<span>{desc}</span></div>', unsafe_allow_html=True)
 
     st.write("")
-    with st.expander("How scoring works", expanded=st.session_state.get("show_scoring", False)):
+    with st.expander("How scoring works"):
         st.markdown(
             "- Each dimension compares **your measurement** with the **reference's**. The closer you are, "
             "the higher that dimension's similarity.\n"
@@ -117,5 +116,5 @@ def render() -> None:
         t, c = st.columns([3, 1], vertical_alignment="center")
         t.markdown('<h3 style="margin:0">Ready for your first lesson?</h3>'
                    '<p class="muted" style="margin:.2rem 0 .3rem">It takes about three minutes.</p>', unsafe_allow_html=True)
-        c.button("Start practising →", type="primary", width='stretch', on_click=goto, args=("Practice",),
-                 key="home_start_bottom")
+        if c.button("Start practising →", type="primary", width='stretch', key="home_start_bottom"):
+            goto("Practice")

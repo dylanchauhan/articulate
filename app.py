@@ -13,7 +13,7 @@ from pipeline.runner import analyze
 from pipeline.schemas import SpeechProfile
 from storage import SessionStore
 from ui import home
-from ui.components import (HOME, SessionSummary, current_view, empty_state, heading, next_step, sidebar,
+from ui.components import (HOME, SessionSummary, empty_state, heading, next_step, register_pages, sidebar,
                            stepper)
 from ui.theme import SERIES, TOKENS, apply_theme, plotly_layout
 
@@ -283,10 +283,21 @@ def progress(s: SessionSummary):
 
 
 # ------------------------------------------------------------------ shell
+def _page(name: str, view):
+    """Wrap a view so each page records its name and renders with the current session summary."""
+    def run():
+        st.session_state.view = name
+        if name == HOME:
+            home.render()
+        else:
+            view(summary())
+    run.__name__ = name.lower()
+    return st.Page(run, title=name, url_path=name.lower(), default=name == HOME)
+
+
 init_state()
-_view = current_view()
-if _view == HOME:
-    home.render()
-else:
-    {'Practice': practice, 'Analysis': analysis, 'Timeline': timeline, 'Progress': progress}[_view](summary())
+PAGES = {name: _page(name, view) for name, view in [(HOME, None), ('Practice', practice), ('Analysis', analysis),
+                                                     ('Timeline', timeline), ('Progress', progress)]}
+register_pages(PAGES)
+st.navigation(list(PAGES.values()), position='hidden').run()  # each view gets its own URL, so Back works
 sidebar(summary())  # rendered last so it reflects any analysis completed in this run

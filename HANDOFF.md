@@ -18,8 +18,9 @@ Initial implementation committed on `main`. Push to `origin` was attempted and r
 
 - Light learning theme (`.streamlit/config.toml`, `ui/theme.py`), new Home page (`ui/home.py`), and shared components (`ui/components.py`).
 - Sidebar redesigned: brand, Home, a numbered "Your path" with step status, a session summary (reference, takes, latest similarity) and a privacy note.
+- Navigation uses `st.navigation` (hidden menu) with `st.Page` per view at `/`, `/practice`, `/analysis`, `/timeline`, `/progress`, so browser Back/Forward and direct links work. The sidebar uses `st.page_link`; CTAs call `st.switch_page` through `ui.components.goto`. Home's "How it works" is an in-page anchor.
 - Each view has a stepper, a "next step" button and empty states that link back to Practice. The mic now falls back to the uploaded file when nothing has been recorded.
-- Verified: `python -m pytest -q` (9 passed); AppTest renders every view with and without a synthetic profile; Chrome screenshots of Home, Practice and empty Analysis at 1400 px. Not verified: a real analysed recording in the browser, and narrow/mobile widths.
+- Verified: `python -m pytest -q` (13 passed); Back/Forward, sidebar links and the How-it-works anchor tested in Chrome via DevTools; AppTest renders every view with and without a synthetic profile; Chrome screenshots of Home, Practice and empty Analysis at 1400 px. Not verified: a real analysed recording in the browser, and narrow/mobile widths.
 
 ## Known limitations
 
