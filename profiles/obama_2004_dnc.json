@@ -12,7 +12,7 @@
   "pauses_per_min": 7.888061961531613,
   "median_pause_s": 0.9050000000000017,
   "pitch_range_semitones": 19.358783259370504,
-  "loudness_range_db": 17.72182807922363,
+  "loudness_range_db": 14.668593597412109,
   "duration_s": 372.715125,
   "word_count": 876,
   "voiced_coverage": 0.9777227722772277
@@ -745,7 +745,7 @@
    null
   ]
  },
- "analysis_version": "metrics-1.2",
+ "analysis_version": "metrics-1.3",
  "library_version": "library-1.0",
- "built_at": "2026-12-05T23:42:03+00:00"
+ "built_at": "2026-12-05T23:54:50+00:00"
 }

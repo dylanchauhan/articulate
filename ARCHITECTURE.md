@@ -107,7 +107,7 @@ For each available dimension, compute similarity S = 100 × exp(−(distance / t
 |---|---:|---|
 | Speaking pace | 30% | 35 WPM difference |
 | Pause patterns | 30% | Average of 4 pauses/min and 0.6 s median duration tolerances |
-| Loudness dynamics | 20% | 4 dB robust speech-active RMS range difference |
+| Loudness dynamics | 20% | 8 dB difference in speech-active word-level RMS range (10th–90th percentile) |
 | Clarity | 20% | 3 (fillers + misspoken words)/min one-sided excess |
 
 Vocal variety (pitch range) was removed from scoring, cues and progress in score-1.1/cues-1.1 (ADR-012). Pitch is still measured and plotted on the Timeline, but not scored.
@@ -193,3 +193,4 @@ Basis: Articulate product decisions from the planning conversation, and Noel's *
 - ADR-012 (5 Dec 2026): Remove vocal variety from scoring. Context: pitch range barely moved between takes and was inflated by octave errors on noisy reference audio (Obama profile 19.4 st), so it gave misleading scores and "vary your tone" cues. Decision: drop the dimension, the monotone cue and the Tone progress category; rebalance weights to 30/30/20/20; bump score-1.1 and cues-1.1. Library cards show an energy (loudness) shape instead of pitch. Consequence: scores from score-1.0 are not comparable; revisit when the pitch tracker is reliable.
 - ADR-015 (5 Dec 2026): Clarity includes misspoken words (metrics-1.2, score-1.2, cues-1.2). Misspoken = a word repeated within 0.5 s (stumble; slower repeats are treated as rhetorical), a cut-off word ending in a dash (false start), or a word the transcriber gave <50% probability (unclear). These are transcript-grounded proxies, not judgements of correctness; thresholds in config. Filler control is renamed Clarity and scores fillers + misspoken per minute, one-sided. The Timeline marks them ↺. Library profiles were recomputed from cached tokens (`build_profile.py --from-version`), no new API calls.
 - ADR-016 (5 Dec 2026): Coached read removed. An AI re-voicing of the user's words (stock voice or a consented temporary clone) was built (former ADR-013/014) and then dropped at the user's request. Timeline playback is the user's own take with play-along highlighting. No text-to-speech or voice-cloning calls remain.
+- ADR-017 (5 Dec 2026): Loudness scoring loosened (metrics-1.3, score-1.3). Context: Volume scored ~0/100 for every take; the 4 dB tolerance meant an 8 dB range gap scored 2/100, while the Obama reference (live hall, crowd and music) measures far wider than a typical laptop/phone take and mic/room differences alone shift range by several dB. Decision: range from the 10th–90th percentile of word levels (was 5th–95th) and tolerance 8 dB. Still provisional and uncalibrated.

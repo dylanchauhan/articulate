@@ -1,7 +1,7 @@
 """Deterministic, transcript-grounded speech metrics."""
 from __future__ import annotations
 import numpy as np
-from pipeline.config import REPEAT_MAX_GAP_S, UNCLEAR_LOGPROB
+from pipeline.config import LOUDNESS_RANGE_PCT, REPEAT_MAX_GAP_S, UNCLEAR_LOGPROB
 from pipeline.schemas import Token, Metrics, Finding
 FILLERS={'um','uh','erm','er','ah','hmm'}
 MISSPOKEN_ADVICE={'repeat':'You repeated this word. Say it once, cleanly.',
@@ -38,7 +38,7 @@ def calculate_metrics(tokens: list[Token], duration_s: float) -> tuple[Metrics,l
         misspoken=len(slips),misspoken_per_min=len(slips)/duration_s*60,
         pause_count=len(gaps),pauses_per_min=len(gaps)/duration_s*60,median_pause_s=float(np.median([g[2] for g in gaps])) if gaps else 0.0,
         pitch_range_semitones=float(np.percentile(semis,95)-np.percentile(semis,5)) if len(semis)>=3 else None,
-        loudness_range_db=float(np.percentile(levels,95)-np.percentile(levels,5)) if len(levels)>=3 else None,
+        loudness_range_db=float(np.percentile(levels,LOUDNESS_RANGE_PCT[1])-np.percentile(levels,LOUDNESS_RANGE_PCT[0])) if len(levels)>=3 else None,
         duration_s=duration_s,word_count=len(spoken),voiced_coverage=len(valid_f0)/max(1,len(spoken)))
     findings=[]
     for t in fillers: findings.append(Finding(type='filler',severity='suggestion',first_word_id=t.word_id,last_word_id=t.word_id,start_s=t.start_s,end_s=t.end_s,message=f'Filler: “{t.text}”',suggestion='Pause silently for a beat, then continue.'))

@@ -64,3 +64,12 @@ def test_clarity_counts_fillers_and_misspoken_one_sided():
     dim = lambda c: next(d for d in c.dimensions if d.name == 'Clarity').similarity
     assert dim(clean) == 100 and dim(slippy) < 50
     assert any('first time' in r.title for r in slippy.recommendations)
+
+
+def test_volume_scores_a_typical_take_above_zero_against_a_dynamic_reference():
+    """Regression: with a 4 dB tolerance every normal take scored ~0/100 on Volume."""
+    from pipeline.compare import score_dimension
+    from pipeline.config import DIMENSIONS
+    tol = DIMENSIONS['Loudness dynamics'][1]
+    assert score_dimension('Loudness dynamics', 14.7, 8.7, tol) > 50   # 6 dB gap
+    assert score_dimension('Loudness dynamics', 14.7, 4.7, tol) < 25   # 10 dB gap still clearly low
