@@ -70,18 +70,17 @@ words.forEach(w=>w.el.addEventListener('click',()=>{m.currentTime=w.s;m.play();}
 """
 
 
-def render(profile: SpeechProfile, ann: Annotation, media: bytes | None, height: int = 460,
-           mime: str | None = None, cut: frozenset[int] = frozenset()) -> bool:
+def render(profile: SpeechProfile, ann: Annotation, media: bytes | None, height: int = 460) -> bool:
     """Render the play-along player. Returns False (render nothing) if media is missing or too large."""
     if not media or len(media) > MAX_BYTES:
         return False
     suffix = Path(profile.original_name or '').suffix.lower()
-    mime = mime or MIME.get(suffix, 'audio/wav')
+    mime = MIME.get(suffix, 'audio/wav')
     src = f'data:{mime};base64,{base64.b64encode(media).decode()}'
     tag = 'video' if mime.startswith('video') else 'audio'
     media_html = f'<{tag} id="m" class="media {tag}" preload="auto" src="{src}"></{tag}>'
     page = (_CSS % TOKENS) + _PLAYER.replace('__H__', str(height)).replace('__MEDIA__', media_html) \
-        .replace('__READER__', transcript.reader_html(profile, ann, cut)) \
-        .replace('__LEGEND__', transcript.legend_html(play_along=True, coached=bool(cut)))
+        .replace('__READER__', transcript.reader_html(profile, ann)) \
+        .replace('__LEGEND__', transcript.legend_html(play_along=True))
     components.html(page, height=height + 210 + (270 if tag == 'video' else 0), scrolling=False)
     return True

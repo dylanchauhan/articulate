@@ -14,7 +14,7 @@ from pipeline.progress import comparable_takes, focus_next, trends
 from pipeline.runner import analyze
 from pipeline.schemas import SpeechProfile
 from storage import SessionStore
-from ui import coached, home, library, playalong, progress_cards, question, transcript
+from ui import home, library, playalong, progress_cards, question, transcript
 from ui.components import (HOME, SessionSummary, empty_state, heading, next_step, register_pages, sidebar,
                            stepper)
 from ui.theme import SERIES, TOKENS, apply_theme, plotly_layout
@@ -224,13 +224,7 @@ def timeline(s: SessionSummary):
     ann = annotate(p, ref.metrics.pace_wpm if ref else None)
     st.subheader('Your transcript')
     st.caption('Read it like a script. Symbols mark where your delivery could change.')
-    show_p, show_audio, mime, show_ann, cut = p, audio, None, ann, frozenset()
-    if coached.choose() == coached.COACHED and p.tokens:  # AI coached read (toggle off = your take)
-        read = coached.coached_media(p, ann, ref.metrics.pace_wpm if ref else None, st.session_state.reference_name,
-                                     take=audio)
-        if read is not None:
-            show_p, show_audio, mime, show_ann, cut = read.profile, read.wav, 'audio/wav', coached.retime(ann, read), read.cut_ids
-    if not playalong.render(show_p, show_ann, show_audio, mime=mime, cut=cut):  # play-along (legend pinned inside); falls back below
+    if not playalong.render(p, ann, audio):  # play-along player (legend pinned inside); falls back below
         if audio:
             _play(audio, p.original_name)
         else:

@@ -28,15 +28,12 @@ MEANING = {'filler': 'um / uh: pause silently instead', 'misspoke': 'repeated, c
            'louder': 'you trailed off at the end', 'slow': 'faster than your reference', 'held': 'a long pause (2 s+)'}
 
 
-def legend_html(play_along: bool = False, coached: bool = False) -> str:
+def legend_html(play_along: bool = False) -> str:
     items = ''.join(f'<span class="lg">{_sym(k)}<b>{LEGEND[k][1]}</b><span class="lgm">{MEANING[k]}</span></span>'
                     for k in LEGEND)
     if play_along:
         items += ('<span class="lg"><span class="now-swatch">word</span><b>Now speaking</b>'
                   '<span class="lgm">blue = already said</span></span>')
-    if coached:
-        items += ('<span class="lg"><span class="w cut">um</span><b>Cut</b>'
-                  '<span class="lgm">skipped in the coached read</span></span>')
     return f'<div class="legend" role="note" aria-label="Legend: what the symbols mean"><b class="lgt">Legend</b>{items}</div>'
 
 
@@ -48,7 +45,7 @@ def reader(profile: SpeechProfile, ann: Annotation) -> None:
     st.markdown(reader_html(profile, ann), unsafe_allow_html=True)
 
 
-def reader_html(profile: SpeechProfile, ann: Annotation, cut: frozenset[int] = frozenset()) -> str:
+def reader_html(profile: SpeechProfile, ann: Annotation) -> str:
     """Reader markup; each word carries data-s/data-e (seconds) for play-along highlighting."""
     lines, line = [], []
     current_sentence_kinds: set[str] = set()
@@ -67,12 +64,8 @@ def reader_html(profile: SpeechProfile, ann: Annotation, cut: frozenset[int] = f
         sup = ''.join(_sym(k) for k in kinds if k in WORD_KINDS)
         label = ', '.join(LEGEND[k][1] for k in kinds)
         aria = f' aria-label="{html.escape(t.text)} ({label})"' if label else ''
-        if t.word_id in cut:   # in the transcript, not in the coached audio: no timing, never highlighted
-            line.append(f'<span class="w cut {classes}" title="Cut from the coached read" '
-                        f'aria-label="{html.escape(t.text)} (cut from the coached read)">{html.escape(t.text)}</span>{sup}')
-        else:
-            line.append(f'<span class="w {classes}" data-s="{t.start_s:.2f}" data-e="{t.end_s:.2f}"{aria}>'
-                        f'{html.escape(t.text)}</span>{sup}')
+        line.append(f'<span class="w {classes}" data-s="{t.start_s:.2f}" data-e="{t.end_s:.2f}"{aria}>'
+                    f'{html.escape(t.text)}</span>{sup}')
         line.extend(_sym(k) for k in ann.after_cues.get(t.word_id, []))
     if line:
         lines.append((line, current_sentence_kinds))

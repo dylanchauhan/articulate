@@ -28,21 +28,3 @@ DIMENSIONS = {
     'Loudness dynamics': (20, 4), 'Clarity': (20, 3),  # fillers + misspoken words per minute, one-sided
 }
 
-
-@dataclass(frozen=True)
-class CoachSettings:
-    """Coached read: a stock ElevenLabs voice (never a clone) reading the user's words."""
-    voice_id: str = 'JBFqnCBsd6RMkjVDRZzb'        # ElevenLabs premade voice
-    model_id: str = 'eleven_multilingual_v2'
-    sample_rate: int = 16000
-    voice_base_wpm: float = 160.0                  # approx. pace of the stock voice at speed 1.0
-    default_speed: float = 1.0
-    min_speed: float = 0.7                          # ElevenLabs speed range
-    max_speed: float = 1.2
-    sentence_pause_s: float = 0.35
-    added_pause_s: float = 0.8                      # where the "add a pause" cue fired
-    max_chars: int = 5000
-
-
-COACH = CoachSettings(voice_id=os.getenv('ARTICULATE_COACH_VOICE_ID', 'JBFqnCBsd6RMkjVDRZzb'),
-                      model_id=os.getenv('ARTICULATE_COACH_MODEL_ID', 'eleven_multilingual_v2'))
