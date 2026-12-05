@@ -53,7 +53,6 @@ Initial implementation committed on `main`. Push to `origin` was attempted and r
 3. Verify microphone, video upload and retry UX with real browser recordings.
 4. Add durable storage only when authenticated profiles and database access are available.
 
-## Plans (design only, not built)
+## Plan (design only, not built)
 
-- `docs/demo-video-plan.md`: the TikTok demo video outline, beat sheet and production plan (ADR-010).
 - `docs/anchor-mode.md`: the Anchor Mode live teleprompter plan (ADR-011).
