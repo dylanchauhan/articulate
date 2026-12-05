@@ -76,3 +76,15 @@ def test_split_points_respect_limit_and_prefer_silence():
     assert ends[-1] == len(pcm)
     assert all((e - s) / sr <= 170 for s, e in zip(starts, ends))
     assert 165 <= ends[0] / sr <= 166
+
+
+def test_every_listed_profile_is_built_current_and_metrics_only():
+    """Every manifest entry must ship a committed, current, metrics-only profile."""
+    from pipeline.library import DEFAULT_DIR
+    items = load_library(DEFAULT_DIR)
+    assert items, 'profiles/library.json lists no profiles'
+    for item in items:
+        assert item.built is not None, f'{item.entry.id}: run scripts/build_profile.py and commit profiles/{item.entry.id}.json'
+        assert item.built.analysis_version == SETTINGS.analysis_version, f'{item.entry.id}: rebuild for {SETTINGS.analysis_version}'
+        raw = json.loads((DEFAULT_DIR / f'{item.entry.id}.json').read_text())
+        assert not {'tokens', 'transcript', 'words'} & set(raw), f'{item.entry.id}: profile must not contain text'
