@@ -14,6 +14,13 @@ Initial implementation committed on `main`. Push to `origin` was attempted and r
 - Session-only profiles and attempts. No audio or transcript durable storage.
 - Offline tests for timing metrics and scoring behavior.
 
+## UI redesign (branch `feature/ui`)
+
+- Light learning theme (`.streamlit/config.toml`, `ui/theme.py`), new Home page (`ui/home.py`), and shared components (`ui/components.py`).
+- Sidebar redesigned: brand, Home, a numbered "Your path" with step status, a session summary (reference, takes, latest similarity) and a privacy note.
+- Each view has a stepper, a "next step" button and empty states that link back to Practice. The mic now falls back to the uploaded file when nothing has been recorded.
+- Verified: `python -m pytest -q` (9 passed); AppTest renders every view with and without a synthetic profile; Chrome screenshots of Home, Practice and empty Analysis at 1400 px. Not verified: a real analysed recording in the browser, and narrow/mobile widths.
+
 ## Known limitations
 
 - Live Scribe transcription and full real-recording comparison need an API key and consented reference/attempt clips.
