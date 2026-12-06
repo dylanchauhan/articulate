@@ -1,6 +1,6 @@
 # Articulate
 
-**Speak like the people who inspire you.** A local-first speech coaching app that compares delivery techniques while keeping your voice your own.
+**Speak like the people who inspire you.** A speech coaching app that compares delivery techniques to your inspiration while keeping your voice your own.
 
 ## Run locally
 
