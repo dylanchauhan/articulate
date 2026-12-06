@@ -1,6 +1,15 @@
 {
  "profiles": [
   {
+   "id": "jensen_huang_senate",
+   "display_name": "Jensen Huang",
+   "context": "Opening remarks during Senate testimony",
+   "source": "Measured from ABC News’s recording of Jensen Huang’s opening remarks.",
+   "source_url": "https://www.youtube.com/watch?v=4SdYeaJ6YPg",
+   "initials": "JH",
+   "accent": "#426C20"
+  },
+  {
    "id": "obama_2004_dnc",
    "display_name": "Barack Obama",
    "context": "2004 DNC keynote address",

@@ -12,7 +12,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import numpy as np
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, HttpUrl
 
 from pipeline.schemas import Metrics, SpeechProfile
 
@@ -27,6 +27,7 @@ class ProfileEntry(BaseModel):
     display_name: str
     context: str
     source: str
+    source_url: HttpUrl | None = None
     note: str = ''
     initials: str = Field(max_length=3)
     accent: str = '#1865F2'

@@ -69,3 +69,20 @@ def test_practice_random_question_button():
     app.button(key='new_question').click().run()
     assert not app.exception
     assert app.session_state.practice_question.text in app.session_state.practice_question.category.questions
+
+
+def test_jensen_profile_is_available_from_practice(monkeypatch):
+    from pipeline import runner
+
+    def unexpected_analysis(*args, **kwargs):
+        pytest.fail('Selecting a built-in reference should use bundled measurements.')
+
+    monkeypatch.delenv('ARTICULATE_LIBRARY_DIR', raising=False)
+    monkeypatch.setattr(runner, 'analyze', unexpected_analysis)
+    app = _app('Practice')
+    app.button(key='use_jensen_huang_senate').click().run()
+    assert not app.exception
+    assert app.session_state.reference_name == 'Jensen Huang'
+    assert app.session_state.reference.recording_id == 'library:jensen_huang_senate'
+    assert app.session_state.reference.metrics.word_count > 0
+    assert app.session_state.reference_audio is None

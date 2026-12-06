@@ -92,3 +92,5 @@ def picker() -> None:
                 st.caption('This profile needs to be measured before it can be used: add an ElevenLabs key to `.env`, '
                            f'then run `python scripts/build_profile.py <audio> --id {e.id}`.')
             st.caption(f'{html.escape(e.source)} {html.escape(e.note)}')
+            if e.source_url:
+                st.link_button('Watch the source recording', str(e.source_url))
