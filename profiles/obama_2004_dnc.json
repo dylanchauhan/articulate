@@ -4,8 +4,8 @@
  "total_duration_s": 372.715125,
  "metrics": {
   "pace_wpm": 141.0192301694223,
-  "fillers": 3,
-  "fillers_per_min": 0.48294256907336397,
+  "fillers": 4,
+  "fillers_per_min": 0.643923425431152,
   "misspoken": 2,
   "misspoken_per_min": 0.321961712715576,
   "pause_count": 49,
@@ -745,7 +745,7 @@
    null
   ]
  },
- "analysis_version": "metrics-1.3",
+ "analysis_version": "metrics-1.4",
  "library_version": "library-1.0",
- "built_at": "2026-12-05T23:54:50+00:00"
+ "built_at": "2026-12-06T00:01:01+00:00"
 }

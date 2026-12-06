@@ -11,7 +11,7 @@ class Settings:
     pitch_floor_hz: int = 75
     pitch_ceiling_hz: int = 500
     min_score_coverage: float = .60
-    analysis_version: str = 'metrics-1.3'  # 1.2: misspoken words; 1.3: loudness range uses 10th–90th percentile
+    analysis_version: str = 'metrics-1.4'  # 1.2: misspoken; 1.3: loudness 10th–90th pct; 1.4: fillers ignore quotes/dashes
 
 SETTINGS = Settings(
     max_upload_mb=int(os.getenv('ARTICULATE_MAX_UPLOAD_MB','100')),
@@ -28,6 +28,6 @@ DIMENSIONS = {
     # score-1.1: vocal variety removed; remaining weights rebalanced to sum to 100
     'Speaking pace': (30, 35), 'Pause pattern': (30, 4),
     'Loudness dynamics': (20, 8),  # score-1.3: 4 dB scored any normal take ~0 vs a dynamic reference
-    'Clarity': (20, 3),            # fillers + misspoken words per minute, one-sided
+    'Clarity': (20, 1.5),          # (fillers + misspoken)/min above the reference, one-sided; score-1.4 (was 3: ~always 100)
 }
 

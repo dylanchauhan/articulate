@@ -9,7 +9,7 @@ MISSPOKEN_ADVICE={'repeat':'You repeated this word. Say it once, cleanly.',
                   'unclear':'This word was hard to make out. Open your mouth and finish the consonants.'}
 
 def _norm(text: str) -> str:
-    return text.lower().strip('.,!?;:"\'')
+    return text.lower().strip('.,!?;:"\'-—–… ')
 
 def misspoken(spoken: list[Token]) -> list[tuple[Token,str]]:
     """(word, kind) for stumbles: quick repeats, cut-off words, and words the transcriber could barely make out."""
@@ -25,7 +25,7 @@ def misspoken(spoken: list[Token]) -> list[tuple[Token,str]]:
 def calculate_metrics(tokens: list[Token], duration_s: float) -> tuple[Metrics,list[Finding]]:
     spoken=[t for t in tokens if t.kind=='word']
     if duration_s <= 0: raise ValueError('Duration must be positive.')
-    fillers=[t for t in spoken if t.text.lower().strip('.,!?') in FILLERS]
+    fillers=[t for t in spoken if _norm(t.text) in FILLERS]
     slips=misspoken(spoken)
     gaps=[]
     for prev,cur in zip(spoken,spoken[1:]):

@@ -108,7 +108,7 @@ For each available dimension, compute similarity S = 100 × exp(−(distance / t
 | Speaking pace | 30% | 35 WPM difference |
 | Pause patterns | 30% | Average of 4 pauses/min and 0.6 s median duration tolerances |
 | Loudness dynamics | 20% | 8 dB difference in speech-active word-level RMS range (10th–90th percentile) |
-| Clarity | 20% | 3 (fillers + misspoken words)/min one-sided excess |
+| Clarity | 20% | 1.5 (fillers + misspoken words)/min one-sided excess |
 
 Vocal variety (pitch range) was removed from scoring, cues and progress in score-1.1/cues-1.1 (ADR-012). Pitch is still measured and plotted on the Timeline, but not scored.
 
@@ -194,3 +194,4 @@ Basis: Articulate product decisions from the planning conversation, and Noel's *
 - ADR-015 (5 Dec 2026): Clarity includes misspoken words (metrics-1.2, score-1.2, cues-1.2). Misspoken = a word repeated within 0.5 s (stumble; slower repeats are treated as rhetorical), a cut-off word ending in a dash (false start), or a word the transcriber gave <50% probability (unclear). These are transcript-grounded proxies, not judgements of correctness; thresholds in config. Filler control is renamed Clarity and scores fillers + misspoken per minute, one-sided. The Timeline marks them ↺. Library profiles were recomputed from cached tokens (`build_profile.py --from-version`), no new API calls.
 - ADR-016 (5 Dec 2026): Coached read removed. An AI re-voicing of the user's words (stock voice or a consented temporary clone) was built (former ADR-013/014) and then dropped at the user's request. Timeline playback is the user's own take with play-along highlighting. No text-to-speech or voice-cloning calls remain.
 - ADR-017 (5 Dec 2026): Loudness scoring loosened (metrics-1.3, score-1.3). Context: Volume scored ~0/100 for every take; the 4 dB tolerance meant an 8 dB range gap scored 2/100, while the Obama reference (live hall, crowd and music) measures far wider than a typical laptop/phone take and mic/room differences alone shift range by several dB. Decision: range from the 10th–90th percentile of word levels (was 5th–95th) and tolerance 8 dB. Still provisional and uncalibrated.
+- ADR-018 (5 Dec 2026): Clarity tightened (metrics-1.4, score-1.4). Context: Clarity scored ~100/100 for every take; with a 3/min one-sided tolerance, 2 fillers/min over a 0.8/min reference still scored 85. Decision: tolerance 1.5/min (2/min → 53, 3/min → 12); filler matching ignores quotes, dashes and ellipses (`"Uh,` was missed). Short takes make per-minute rates noisy; still provisional and uncalibrated.

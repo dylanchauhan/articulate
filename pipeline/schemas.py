@@ -72,5 +72,5 @@ class Comparison(BaseModel):
     coverage: float
     dimensions: list[Dimension]
     recommendations: list[Recommendation]
-    score_version: str = 'score-1.3'  # 1.1: vocal variety removed; 1.2: Clarity = fillers + misspoken; 1.3: loudness tolerance 8 dB
+    score_version: str = 'score-1.4'  # 1.1: vocal variety removed; 1.2: Clarity = fillers + misspoken; 1.3: loudness tolerance 8 dB; 1.4: clarity tolerance 1.5/min
     comparable: bool = True

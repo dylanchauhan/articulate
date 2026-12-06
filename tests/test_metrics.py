@@ -73,3 +73,15 @@ def test_volume_scores_a_typical_take_above_zero_against_a_dynamic_reference():
     tol = DIMENSIONS['Loudness dynamics'][1]
     assert score_dimension('Loudness dynamics', 14.7, 8.7, tol) > 50   # 6 dB gap
     assert score_dimension('Loudness dynamics', 14.7, 4.7, tol) < 25   # 10 dB gap still clearly low
+
+
+def test_clarity_drops_for_a_few_extra_fillers_and_quoted_fillers_count():
+    """Regression: a 3/min tolerance scored ~every take 100/100 on Clarity; '"Uh,' was missed."""
+    from pipeline.compare import score_dimension
+    from pipeline.config import DIMENSIONS
+    from pipeline.metrics import calculate_metrics
+    from pipeline.schemas import Token
+    tol = DIMENSIONS['Clarity'][1]
+    assert score_dimension('Clarity', 0.8, 2.0, tol) < 60 and score_dimension('Clarity', 0.8, 0.5, tol) == 100
+    toks = [Token(word_id=i, text=t, start_s=i, end_s=i + .3) for i, t in enumerate(['"Uh,', 'well', 'um…', 'yes.'])]
+    assert calculate_metrics(toks, 60)[0].fillers == 2

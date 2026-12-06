@@ -48,7 +48,7 @@ class Annotation:
 
 
 def _clean(text: str) -> str:
-    return text.lower().strip('.,!?;:"\'')
+    return text.lower().strip('.,!?;:"\'-—–… ')
 
 
 def sentences(words: list[Token]) -> list[list[Token]]:
